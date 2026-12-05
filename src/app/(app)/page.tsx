@@ -4,6 +4,7 @@ import { formatPrice } from "@/lib/price";
 import { formatPickup } from "@/lib/templates";
 import Nav from "@/components/Nav";
 import ClickableRow from "@/components/ClickableRow";
+import DashboardCards, { type DashboardStats } from "@/components/DashboardCards";
 import NewRequestButton from "@/components/NewRequestButton";
 import { getNewRequestData } from "@/lib/newRequestData";
 
@@ -26,6 +27,11 @@ export default async function Home() {
         status: schema.requests.status,
         pickupDate: schema.requests.pickupDate,
         pickupTime: schema.requests.pickupTime,
+        createdAt: schema.requests.createdAt,
+        partText: schema.requests.partText,
+        partId: schema.requests.partId,
+        makeName: schema.requests.makeName,
+        modelName: schema.requests.modelName,
       })
       .from(schema.requests),
     db
@@ -37,77 +43,62 @@ export default async function Home() {
 
   // summary cards
   const openIds = new Set(allRequests.filter((r) => r.status === "open").map((r) => r.id));
-  const waiting = requestShops.filter(
-    (rs) => openIds.has(rs.requestId) && (rs.status === "sent" || rs.status === "opened")
-  ).length;
-  const pendingPickup = allRequests.filter((r) => r.status === "ordered");
-  // earliest scheduled pickup among them, e.g. "Sun, 6 Dec 2026 at 2:30 pm"
-  const nextScheduled = pendingPickup
-    .filter((r) => r.pickupDate)
-    .sort((a, b) =>
-      `${a.pickupDate} ${a.pickupTime ?? ""}`.localeCompare(`${b.pickupDate} ${b.pickupTime ?? ""}`)
-    )[0];
-  const nextPickup = nextScheduled
-    ? formatPickup(nextScheduled.pickupDate, nextScheduled.pickupTime)
-    : "";
+  const openRs = requestShops.filter((rs) => openIds.has(rs.requestId));
   const chosen = quotes.filter((q) => q.isChosen);
-  const orderedCount = allRequests.filter((r) => r.status !== "open").length;
-  const orderValue = chosen.reduce((sum, q) => sum + (q.priceSen ?? 0), 0);
   // what choosing the cheapest saved vs the highest quote on the same request
-  const saved = chosen.reduce((sum, q) => {
+  const savedSen = chosen.reduce((sum, q) => {
     const prices = quotes
       .filter((o) => o.requestId === q.requestId && o.priceSen !== null)
       .map((o) => o.priceSen!);
     return prices.length > 1 && q.priceSen !== null ? sum + Math.max(...prices) - q.priceSen : sum;
   }, 0);
   const activeShops = shops.filter((s) => s.active);
-  const connectedShops = activeShops.filter((s) => s.chatId !== null).length;
 
-  const cards: { label: string; value: string | number; note: string; tone: string }[] = [
-    {
-      label: "Open requests",
-      value: openIds.size,
-      note: `${allRequests.length} total`,
-      tone: "border-blue-100 bg-blue-50",
+  const days = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date();
+    d.setHours(0, 0, 0, 0);
+    d.setDate(d.getDate() - (6 - i));
+    return d;
+  });
+  const perDay = days.map((d, i) => {
+    const next = new Date(d);
+    next.setDate(d.getDate() + 1);
+    return {
+      label: i === 6 ? "Today" : d.toLocaleDateString("en-MY", { weekday: "short" }),
+      count: allRequests.filter((r) => r.createdAt && r.createdAt >= d && r.createdAt < next).length,
+    };
+  });
+
+  const stats: DashboardStats = {
+    open: openIds.size,
+    total: allRequests.length,
+    newThisWeek: perDay.reduce((n, d) => n + d.count, 0),
+    perDay,
+    replies: {
+      replied: openRs.filter((rs) => rs.status === "quoted" || rs.status === "form_quoted").length,
+      waiting: openRs.filter((rs) => rs.status === "sent" || rs.status === "opened").length,
+      noStock: openRs.filter((rs) => rs.status === "no_stock").length,
     },
-    {
-      label: "Waiting for replies",
-      value: waiting,
-      note: waiting === 0 ? "all shops answered" : "shops yet to answer",
-      tone: waiting > 0 ? "border-amber-100 bg-amber-50" : "border-slate-200 bg-white",
-    },
-    {
-      label: "Pending pickup",
-      value: pendingPickup.length,
-      note:
-        pendingPickup.length === 0
-          ? "nothing to collect"
-          : nextPickup
-            ? `next: ${nextPickup}`
-            : "ordered, not collected",
-      tone: pendingPickup.length > 0 ? "border-amber-100 bg-amber-50" : "border-slate-200 bg-white",
-    },
-    {
-      label: "Orders confirmed",
-      value: orderedCount,
-      note:
-        orderedCount === 0
-          ? "none yet"
-          : saved > 0
-            ? `${formatPrice(orderValue)} · saved ${formatPrice(saved)}`
-            : formatPrice(orderValue),
-      tone: "border-green-100 bg-green-50",
-    },
-    {
-      label: "Shops connected",
-      value: `${connectedShops}/${activeShops.length}`,
-      note: "on Telegram",
-      tone:
-        connectedShops < activeShops.length
-          ? "border-amber-100 bg-amber-50"
-          : "border-green-100 bg-green-50",
-    },
-  ];
+    pickups: allRequests
+      .filter((r) => r.status === "ordered")
+      .sort((a, b) =>
+        // scheduled pickups first, earliest first
+        `${a.pickupDate ?? "9999"} ${a.pickupTime ?? ""}`.localeCompare(
+          `${b.pickupDate ?? "9999"} ${b.pickupTime ?? ""}`
+        )
+      )
+      .map((r) => ({
+        id: r.id,
+        part: r.partText ?? (r.partId !== null ? partName.get(r.partId) : null) ?? "Part",
+        car: `${r.makeName} ${r.modelName}`,
+        when: formatPickup(r.pickupDate, r.pickupTime),
+      })),
+    ordered: allRequests.filter((r) => r.status !== "open").length,
+    spentSen: chosen.reduce((sum, q) => sum + (q.priceSen ?? 0), 0),
+    savedSen,
+    shopsConnected: activeShops.filter((s) => s.chatId !== null).length,
+    shopsActive: activeShops.length,
+  };
 
   return (
     <main className="mx-auto max-w-6xl px-8 py-8">
@@ -117,20 +108,7 @@ export default async function Home() {
         actions={<NewRequestButton data={formData} />}
       />
 
-      <div className="mb-6 grid grid-cols-5 gap-4">
-        {cards.map((c) => (
-          <div
-            key={c.label}
-            className={`rounded-xl border p-4 shadow-sm ${c.tone}`}
-          >
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{c.label}</p>
-            <p className="mt-1 text-3xl font-bold tabular-nums text-slate-900">{c.value}</p>
-            <p className="mt-1 truncate text-xs text-slate-500" title={c.note}>
-              {c.note}
-            </p>
-          </div>
-        ))}
-      </div>
+      <DashboardCards s={stats} />
 
       {recentRequests.length === 0 ? (
         <p className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center text-slate-500">
