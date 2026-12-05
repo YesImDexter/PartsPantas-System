@@ -75,30 +75,51 @@ export async function seed() {
     }
   }
 
-  // Parts
-  const partsByCategory: Record<string, string[]> = {
+  // Parts: [name, part number, brand, typical price in RM]
+  const partsByCategory: Record<string, [string, string, string, number][]> = {
     "Engine parts": [
-      "Air filter",
-      "Oil filter",
-      "Spark plug",
-      "Timing belt",
-      "Water pump",
-      "Radiator",
-      "Engine mounting",
+      ["Air filter", "PP-ENG-001", "Sakura", 35],
+      ["Oil filter", "PP-ENG-002", "Bosch", 18],
+      ["Spark plug", "PP-ENG-003", "NGK", 25],
+      ["Timing belt", "PP-ENG-004", "Gates", 120],
+      ["Water pump", "PP-ENG-005", "Aisin", 180],
+      ["Radiator", "PP-ENG-006", "Denso", 350],
+      ["Engine mounting", "PP-ENG-007", "Hi-Q", 95],
     ],
-    "Brakes and suspension": ["Brake pads", "Brake disc", "Absorber", "Lower arm"],
-    Electrical: ["Battery", "Alternator", "Starter motor", "Headlamp"],
-    "Body and accessories": ["Front bumper", "Rear bumper", "Side mirror", "Bonnet"],
-    Paint: ["Touch-up paint (by colour code)"],
+    "Brakes and suspension": [
+      ["Brake pads", "PP-BRK-001", "Bendix", 110],
+      ["Brake disc", "PP-BRK-002", "Brembo", 220],
+      ["Absorber", "PP-BRK-003", "KYB", 260],
+      ["Lower arm", "PP-BRK-004", "555", 150],
+    ],
+    Electrical: [
+      ["Battery", "PP-ELC-001", "Amaron", 280],
+      ["Alternator", "PP-ELC-002", "Denso", 650],
+      ["Starter motor", "PP-ELC-003", "Bosch", 480],
+      ["Headlamp", "PP-ELC-004", "Depo", 320],
+    ],
+    "Body and accessories": [
+      ["Front bumper", "PP-BOD-001", "OEM", 380],
+      ["Rear bumper", "PP-BOD-002", "OEM", 360],
+      ["Side mirror", "PP-BOD-003", "Depo", 170],
+      ["Bonnet", "PP-BOD-004", "OEM", 450],
+    ],
+    Paint: [["Touch-up paint (by colour code)", "PP-PNT-001", "Nippon Paint", 45]],
   };
-  for (const [category, partNames] of Object.entries(partsByCategory)) {
-    for (const name of partNames) {
-      const existing = await db
+  for (const [category, list] of Object.entries(partsByCategory)) {
+    for (const [name, partNumber, brand, priceRm] of list) {
+      const details = { partNumber, brand, typicalPriceSen: priceRm * 100 };
+      const [existing] = await db
         .select()
         .from(schema.parts)
         .where(eq(schema.parts.name, name));
-      if (existing.length === 0) {
-        await db.insert(schema.parts).values({ name, categoryId: catId(category) });
+      if (existing) {
+        // fill in details on parts seeded before these columns existed
+        if (!existing.partNumber) {
+          await db.update(schema.parts).set(details).where(eq(schema.parts.id, existing.id));
+        }
+      } else {
+        await db.insert(schema.parts).values({ name, categoryId: catId(category), ...details });
       }
     }
   }
