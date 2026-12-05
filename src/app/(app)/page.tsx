@@ -9,7 +9,7 @@ import { getNewRequestData } from "@/lib/newRequestData";
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const [recentRequests, quotes, requestShops, formData] = await Promise.all([
+  const [recentRequests, quotes, requestShops, formData, parts] = await Promise.all([
     db
       .select()
       .from(schema.requests)
@@ -18,7 +18,10 @@ export default async function Home() {
     db.select().from(schema.quotes),
     db.select().from(schema.requestShops),
     getNewRequestData(),
+    db.select({ id: schema.parts.id, name: schema.parts.name }).from(schema.parts),
   ]);
+  // older requests saved only the part id, so fall back to the parts table
+  const partName = new Map(parts.map((p) => [p.id, p.name]));
 
   return (
     <main className="mx-auto max-w-6xl px-8 py-8">
@@ -72,7 +75,9 @@ export default async function Home() {
                     </td>
                     <td className="px-4 py-3 font-medium text-slate-900">
                       <Link href={href} className="hover:text-blue-600">
-                        {request.partText ?? "Part"}
+                        {request.partText ??
+                          (request.partId !== null ? partName.get(request.partId) : null) ??
+                          "Part"}
                       </Link>
                     </td>
                     <td className="px-4 py-3 text-slate-600">

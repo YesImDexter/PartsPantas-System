@@ -74,7 +74,11 @@ export async function POST(request: NextRequest, { params }: Params) {
     .set({ status: "ordered", pickupDate, pickupTime })
     .where(eq(schema.requests.id, requestId));
 
-  const partName = req.partText ?? "part";
+  let partName = req.partText ?? "part";
+  if (!req.partText && req.partId !== null) {
+    const [part] = await db.select().from(schema.parts).where(eq(schema.parts.id, req.partId));
+    if (part) partName = part.name;
+  }
   const [shop] = await db
     .select()
     .from(schema.shops)

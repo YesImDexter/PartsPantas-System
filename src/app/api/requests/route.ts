@@ -101,7 +101,8 @@ export async function POST(request: NextRequest) {
       modelName: model.name,
       year: year!,
       partId: body.partId ?? null,
-      partText: body.partId != null ? null : partName,
+      // always keep the name, so lists and messages never need a lookup
+      partText: partName,
       categoryId: categoryId!,
       note: body.note ?? null,
       status: "open",
