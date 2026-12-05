@@ -80,6 +80,14 @@ export const TelegramIcon = (p: IconProps) => (
   </Svg>
 );
 
+export const DatabaseIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <ellipse cx="12" cy="5.5" rx="7.5" ry="2.5" />
+    <path d="M4.5 5.5v6c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5v-6" />
+    <path d="M4.5 11.5v7c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5v-7" />
+  </Svg>
+);
+
 export function Logo() {
   return (
     <span className="flex items-center gap-2.5">

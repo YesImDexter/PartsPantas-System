@@ -47,6 +47,21 @@ Uses a local SQLite file at `data/app.db`, no account needed.
    npm run dev
    ```
 
+### Start over with clean sample data
+
+```bash
+npm run db:reset
+```
+
+This deletes **all** data (requests, quotes, messages, shops, cars, models,
+parts, categories), then runs the seed again. It asks you to type `RESET`
+first; add `-- --yes` to skip the question. The same action is the
+**Clean seed** button on the **Database config** page. Shops will need to
+join the Telegram bot again afterwards.
+
+All the `npm run` database scripts read `.env` the same way the app does, so
+they act on whichever database `DATABASE_URL` points to.
+
 Run only one `npm run dev` at a time. Several dev servers in the same folder
 share the `.next` build folder and can hang each other.
 
@@ -58,6 +73,7 @@ share the `.next` build folder and can hang each other.
 | `/requests/[id]` | Quote comparison, chat with each shop, place the order |
 | `/shops` | Shops table: add, edit, delete, Telegram join link and QR code |
 | `/cars`, `/models`, `/parts`, `/categories` | One table each, with add, edit and delete in a dialog |
+| `/database` | Database config: local file or Turso, rows per table, **Clean seed** |
 | `/telegram` | Telegram config: bot status, webhook status and set/reset, which env vars are set |
 
 ## Environment variables
@@ -190,7 +206,7 @@ Until then the shop is "Not connected" and cannot be sent requests.
    npm run seed
    ```
 
-   `drizzle.config.ts` and the app both read `DATABASE_URL`, so with it set
+   The scripts load `.env` like the app does, so with `DATABASE_URL` set
    these commands target Turso instead of the local file. Clear the two
    variables again to go back to local development.
 5. In Vercel, add the same environment variables (all of them from the table

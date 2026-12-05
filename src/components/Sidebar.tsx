@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import {
   CarIcon,
   CategoryIcon,
+  DatabaseIcon,
   DashboardIcon,
   Logo,
   ModelIcon,
@@ -36,7 +37,10 @@ const sections: { label: string; links: NavLink[] }[] = [
   },
 ];
 
-const settingsLink: NavLink = { href: "/telegram", label: "Telegram config", Icon: TelegramIcon };
+const settingsLinks: NavLink[] = [
+  { href: "/database", label: "Database config", Icon: DatabaseIcon },
+  { href: "/telegram", label: "Telegram config", Icon: TelegramIcon },
+];
 
 function isActive(pathname: string, href: string) {
   if (href.startsWith("/?")) return false;
@@ -88,8 +92,13 @@ export default function Sidebar() {
           </div>
         ))}
       </nav>
-      <div className="border-t border-slate-200 p-3">
-        <NavItem link={settingsLink} pathname={pathname} />
+      <div className="space-y-0.5 border-t border-slate-200 p-3">
+        <p className="mb-1 px-3 text-xs font-semibold uppercase tracking-wide text-slate-400">
+          Config
+        </p>
+        {settingsLinks.map((link) => (
+          <NavItem key={link.href} link={link} pathname={pathname} />
+        ))}
       </div>
     </aside>
   );
