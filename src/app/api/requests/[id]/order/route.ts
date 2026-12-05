@@ -1,0 +1,87 @@
+import { NextRequest, NextResponse } from "next/server";
+import { db, schema } from "@/db";
+import { and, eq, ne } from "drizzle-orm";
+import { sendMessage } from "@/lib/telegram";
+import { formatPrice } from "@/lib/price";
+
+export const dynamic = "force-dynamic";
+
+type Params = { params: Promise<{ id: string }> };
+
+// Choose a quote: mark it, close the request as ordered, notify the shop.
+export async function POST(request: NextRequest, { params }: Params) {
+  const { id } = await params;
+  const requestId = Number(id);
+  if (!Number.isInteger(requestId)) {
+    return NextResponse.json({ error: "Invalid request id" }, { status: 400 });
+  }
+
+  let body: { quoteId?: number };
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid request" }, { status: 400 });
+  }
+
+  const quoteId = body.quoteId;
+  if (!Number.isInteger(quoteId)) {
+    return NextResponse.json({ error: "quoteId is required" }, { status: 400 });
+  }
+
+  const [quote] = await db
+    .select()
+    .from(schema.quotes)
+    .where(eq(schema.quotes.id, quoteId!));
+  if (!quote || quote.requestId !== requestId) {
+    return NextResponse.json({ error: "Quote not found" }, { status: 404 });
+  }
+
+  const [req] = await db
+    .select()
+    .from(schema.requests)
+    .where(eq(schema.requests.id, requestId));
+  if (!req) {
+    return NextResponse.json({ error: "Request not found" }, { status: 404 });
+  }
+  if (req.status !== "open") {
+    return NextResponse.json(
+      { error: "This request is already ordered or closed" },
+      { status: 400 }
+    );
+  }
+
+  await db.update(schema.quotes).set({ isChosen: true }).where(eq(schema.quotes.id, quoteId!));
+  // keep other quotes unchosen if data ever gets inconsistent
+  await db
+    .update(schema.quotes)
+    .set({ isChosen: false })
+    .where(and(eq(schema.quotes.requestId, requestId), ne(schema.quotes.id, quoteId!)));
+  await db
+    .update(schema.requests)
+    .set({ status: "ordered" })
+    .where(eq(schema.requests.id, requestId));
+
+  const partName = req.partText ?? "part";
+  const confirmText = `Order confirmed: ${req.makeName} ${req.modelName} ${req.year}, ${partName.toLowerCase()} at ${formatPrice(quote.priceSen)}. Terima kasih!`;
+
+  const [shop] = await db
+    .select()
+    .from(schema.shops)
+    .where(eq(schema.shops.id, quote.shopId));
+  if (shop?.telegramChatId !== null && shop) {
+    try {
+      await sendMessage(shop.telegramChatId!, confirmText);
+      await db.insert(schema.messages).values({
+        requestId,
+        shopId: quote.shopId,
+        direction: "out",
+        text: confirmText,
+        createdAt: new Date(),
+      });
+    } catch (e) {
+      console.error("order confirm send failed:", e);
+    }
+  }
+
+  return NextResponse.json({ ok: true });
+}

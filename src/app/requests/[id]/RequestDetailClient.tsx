@@ -1,0 +1,406 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import Nav from "@/components/Nav";
+import { formatPrice } from "@/lib/price";
+
+type RequestData = {
+  id: number;
+  makeName: string;
+  modelName: string;
+  year: number;
+  partName: string;
+  note: string | null;
+  status: string;
+  createdAt: string | null;
+};
+
+type RequestShop = { shopId: number; status: string };
+type Quote = {
+  id: number;
+  shopId: number;
+  priceSen: number | null;
+  rawText: string;
+  isChosen: boolean;
+  createdAt: string | null;
+};
+type Message = {
+  id: number;
+  shopId: number;
+  direction: string;
+  text: string;
+  createdAt: string | null;
+};
+type Shop = { id: number; name: string };
+
+export default function RequestDetailClient({
+  initialRequest,
+  initialRequestShops,
+  initialQuotes,
+  initialMessages,
+  shops,
+}: {
+  initialRequest: RequestData;
+  initialRequestShops: RequestShop[];
+  initialQuotes: Quote[];
+  initialMessages: Message[];
+  shops: Shop[];
+}) {
+  const [request] = useState(initialRequest);
+  const [requestShops, setRequestShops] = useState(initialRequestShops);
+  const [quotes, setQuotes] = useState(initialQuotes);
+  const [messages, setMessages] = useState(initialMessages);
+  const [error, setError] = useState<string | null>(null);
+  const [orderPending, setOrderPending] = useState<number | null>(null);
+  const [confirmQuote, setConfirmQuote] = useState<Quote | null>(null);
+  const [chatInput, setChatInput] = useState("");
+  const [chatShop, setChatShop] = useState<number | null>(null);
+  const [sending, setSending] = useState(false);
+  const busyRef = useRef(false);
+
+  const shopName = (id: number) => shops.find((s) => s.id === id)?.name ?? "?";
+
+  // refresh data every 5 seconds while the page is open
+  useEffect(() => {
+    const interval = setInterval(async () => {
+      if (busyRef.current) return;
+      try {
+        const res = await fetch(`/api/requests/${request.id}`, {
+          cache: "no-store",
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        setRequestShops(data.requestShops);
+        setQuotes(data.quotes);
+        setMessages(data.messages);
+      } catch {
+        // network hiccup: keep polling silently
+      }
+    }, 5000);
+    return () => clearInterval(interval);
+  }, [request.id]);
+
+  async function sendChat(e: React.FormEvent) {
+    e.preventDefault();
+    if (!chatShop || chatInput.trim().length === 0) return;
+    setSending(true);
+    busyRef.current = true;
+    setError(null);
+    try {
+      const res = await fetch(`/api/requests/${request.id}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ shopId: chatShop, text: chatInput.trim() }),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        setError(data.error ?? "Could not send the message");
+        return;
+      }
+      setChatInput("");
+      const refreshed = await fetch(`/api/requests/${request.id}`, {
+        cache: "no-store",
+      });
+      if (refreshed.ok) {
+        const data = await refreshed.json();
+        setMessages(data.messages);
+      }
+    } finally {
+      setSending(false);
+      busyRef.current = false;
+    }
+  }
+
+  async function placeOrder() {
+    if (!confirmQuote) return;
+    setOrderPending(confirmQuote.id);
+    setError(null);
+    try {
+      const res = await fetch(`/api/requests/${request.id}/order`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ quoteId: confirmQuote.id }),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        setError(data.error ?? "Could not place the order");
+        return;
+      }
+      setConfirmQuote(null);
+      const refreshed = await fetch(`/api/requests/${request.id}`, {
+        cache: "no-store",
+      });
+      if (refreshed.ok) {
+        const data = await refreshed.json();
+        setQuotes(data.quotes);
+        setRequestShops(data.requestShops);
+        setMessages(data.messages);
+      }
+    } finally {
+      setOrderPending(null);
+    }
+  }
+
+  const sortedQuotes = [...quotes].sort((a, b) => {
+    if (a.priceSen === null) return 1;
+    if (b.priceSen === null) return -1;
+    return a.priceSen - b.priceSen;
+  });
+  const cheapestId =
+    sortedQuotes.find((q) => q.priceSen !== null && !q.isChosen)?.id ?? null;
+  const ordered = request.status !== "open";
+
+  const noReplyShops = requestShops.filter(
+    (rs) => rs.status !== "quoted" && rs.status !== "no_stock"
+  );
+  const noStockShops = requestShops.filter((rs) => rs.status === "no_stock");
+  const quotedShopIds = new Set(
+    quotes.map((q) => q.shopId)
+  );
+  const chatShops = requestShops.filter((rs) => rs.status !== "failed");
+
+  const time = (iso: string | null) =>
+    iso
+      ? new Date(iso).toLocaleTimeString([], {
+          hour: "2-digit",
+          minute: "2-digit",
+        })
+      : "";
+
+  return (
+    <main className="mx-auto min-h-dvh max-w-md px-4 py-6">
+      <Nav title={`${request.makeName} ${request.modelName}`} />
+
+      <div className="mb-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <p className="text-lg font-semibold text-slate-900">
+          {request.partName}
+        </p>
+        <p className="text-sm text-slate-500">
+          {request.makeName} {request.modelName} {request.year}
+          {request.note ? ` · ${request.note}` : ""}
+        </p>
+        <div className="mt-2 flex items-center gap-2">
+          <span
+            className={`rounded-full px-2.5 py-1 text-sm font-medium ${
+              request.status === "open"
+                ? "bg-blue-50 text-blue-700"
+                : "bg-green-50 text-green-700"
+            }`}
+          >
+            {request.status}
+          </span>
+          {ordered && (
+            <span className="text-sm text-slate-500">
+              order placed with {shopName(quotes.find((q) => q.isChosen)?.shopId ?? -1)}
+            </span>
+          )}
+        </div>
+      </div>
+
+      {error && (
+        <p className="mb-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600">
+          {error}
+        </p>
+      )}
+
+      <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-slate-500">
+        Quotes (cheapest first)
+      </h2>
+      {sortedQuotes.length === 0 && (
+        <p className="mb-6 rounded-xl border border-dashed border-slate-300 bg-white p-5 text-center text-slate-500">
+          No quotes yet. Replies from shops will appear here.
+        </p>
+      )}
+
+      <div className="space-y-3">
+        {sortedQuotes.map((quote, i) => {
+          const isCheapest = quote.id === cheapestId && !ordered;
+          return (
+            <div
+              key={quote.id}
+              className={`rounded-2xl border bg-white p-4 shadow-sm ${
+                quote.isChosen
+                  ? "border-green-500 ring-2 ring-green-200"
+                  : isCheapest
+                    ? "border-blue-400 ring-2 ring-blue-100"
+                    : "border-slate-200"
+              }`}
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="font-semibold text-slate-900">
+                    {shopName(quote.shopId)}
+                    {quote.isChosen && (
+                      <span className="ml-2 rounded-full bg-green-100 px-2 py-0.5 text-xs font-medium text-green-700">
+                        ordered
+                      </span>
+                    )}
+                    {!quote.isChosen && isCheapest && (
+                      <span className="ml-2 rounded-full bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-700">
+                        cheapest
+                      </span>
+                    )}
+                  </p>
+                  <p className="mt-0.5 text-sm text-slate-500">
+                    {time(quote.createdAt)} · {i + 1} of {sortedQuotes.length}
+                  </p>
+                </div>
+                <p
+                  className={`shrink-0 text-xl font-bold ${
+                    quote.priceSen === null ? "text-slate-400" : "text-slate-900"
+                  }`}
+                >
+                  {formatPrice(quote.priceSen)}
+                </p>
+              </div>
+              <p className="mt-2 break-words rounded-xl bg-slate-50 p-3 text-sm text-slate-700">
+                &ldquo;{quote.rawText}&rdquo;
+              </p>
+              {!ordered && (
+                <button
+                  onClick={() => setConfirmQuote(quote)}
+                  className="mt-3 w-full rounded-xl bg-green-600 py-3 text-base font-semibold text-white transition hover:bg-green-700"
+                >
+                  Order
+                </button>
+              )}
+            </div>
+          );
+        })}
+      </div>
+
+      {(noReplyShops.length > 0 || noStockShops.length > 0) && (
+        <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-4">
+          <h3 className="mb-2 text-sm font-semibold text-slate-600">
+            Other shops
+          </h3>
+          <ul className="space-y-1 text-sm text-slate-500">
+            {noReplyShops.map((rs) => (
+              <li key={rs.shopId}>
+                {shopName(rs.shopId)} —{" "}
+                {rs.status === "failed" ? "send failed" : "waiting for reply"}
+              </li>
+            ))}
+            {noStockShops.map((rs) => (
+              <li key={rs.shopId}>
+                {shopName(rs.shopId)} — no stock
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {/* chat threads */}
+      {chatShops.length > 0 && (
+        <div className="mt-6">
+          <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-slate-500">
+            Chat with shops
+          </h2>
+          <div className="flex gap-2 overflow-x-auto pb-1">
+            {chatShops.map((rs) => (
+              <button
+                key={rs.shopId}
+                onClick={() => setChatShop(rs.shopId)}
+                className={`shrink-0 rounded-full border px-3.5 py-1.5 text-sm font-medium ${
+                  chatShop === rs.shopId
+                    ? "border-blue-600 bg-blue-600 text-white"
+                    : "border-slate-300 bg-white text-slate-600"
+                }`}
+              >
+                {shopName(rs.shopId)}
+                {quotedShopIds.has(rs.shopId) ? " 💬" : ""}
+              </button>
+            ))}
+          </div>
+
+          {chatShop !== null && (
+            <div className="mt-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+              <div className="max-h-72 space-y-2 overflow-y-auto">
+                {messages
+                  .filter((m) => m.shopId === chatShop)
+                  .map((m) => (
+                    <div
+                      key={m.id}
+                      className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-sm ${
+                        m.direction === "out"
+                          ? "ml-auto bg-blue-600 text-white"
+                          : "bg-slate-100 text-slate-800"
+                      }`}
+                    >
+                      <p className="break-words">{m.text}</p>
+                      <p
+                        className={`mt-1 text-right text-[10px] ${
+                          m.direction === "out"
+                            ? "text-blue-200"
+                            : "text-slate-400"
+                        }`}
+                      >
+                        {time(m.createdAt)}
+                      </p>
+                    </div>
+                  ))}
+                {messages.filter((m) => m.shopId === chatShop).length === 0 && (
+                  <p className="py-4 text-center text-sm text-slate-400">
+                    No messages yet with {shopName(chatShop)}.
+                  </p>
+                )}
+              </div>
+              <form onSubmit={sendChat} className="mt-3 flex gap-2">
+                <input
+                  value={chatInput}
+                  onChange={(e) => setChatInput(e.target.value)}
+                  placeholder={`Message ${shopName(chatShop)}…`}
+                  className="flex-1 rounded-xl border border-slate-300 px-3 py-2.5 text-base"
+                />
+                <button
+                  type="submit"
+                  disabled={sending || chatInput.trim().length === 0}
+                  className="rounded-xl bg-blue-600 px-4 py-2.5 font-semibold text-white disabled:opacity-50"
+                >
+                  Send
+                </button>
+              </form>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* order confirmation (in-page, no browser alert) */}
+      {confirmQuote && (
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-4 sm:items-center">
+          <div className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-xl">
+            <h3 className="text-lg font-bold text-slate-900">Confirm order</h3>
+            <p className="mt-2 text-base text-slate-600">
+              Order {request.partName.toLowerCase()} from{" "}
+              <strong>{shopName(confirmQuote.shopId)}</strong> for{" "}
+              <strong>{formatPrice(confirmQuote.priceSen)}</strong>?
+            </p>
+            <div className="mt-4 flex gap-2">
+              <button
+                onClick={placeOrder}
+                disabled={orderPending !== null}
+                className="flex-1 rounded-xl bg-green-600 py-3 text-base font-semibold text-white disabled:opacity-50"
+              >
+                {orderPending !== null ? "Ordering…" : "Yes, order"}
+              </button>
+              <button
+                onClick={() => setConfirmQuote(null)}
+                className="flex-1 rounded-xl border border-slate-300 py-3 text-base font-semibold text-slate-600"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <Link
+        href="/"
+        className="mt-8 block text-center text-sm font-medium text-blue-600"
+      >
+        ← Back to home
+      </Link>
+    </main>
+  );
+}
