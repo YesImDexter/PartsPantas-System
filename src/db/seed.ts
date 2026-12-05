@@ -15,6 +15,8 @@ const SAMPLE_SHOPS: SeedShop[] = [
   { name: "Auto Bahagian Sentosa", contact: "Dexter", phone: "012-885 0435", categories: ["Electrical", "Body and accessories"] },
   { name: "Pantas Parts Enterprise", contact: "Casey", phone: "012-620 2606", categories: ["Engine parts", "Paint", "Body and accessories"] },
   { name: "Bengkel Parts Jaya", contact: "Dylan", phone: "017-816 9734", categories: ["Electrical", "Brakes and suspension"] },
+  // placeholder shop with no contact yet
+  { name: "Syarikat Alat Ganti Maju", phone: null, categories: ["Engine parts", "Electrical", "Paint"] },
 ];
 
 const YEAR_FROM = 2005;
