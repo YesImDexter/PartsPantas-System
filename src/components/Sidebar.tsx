@@ -2,26 +2,41 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import {
+  CarIcon,
+  CategoryIcon,
+  DashboardIcon,
+  Logo,
+  ModelIcon,
+  PartIcon,
+  PlusIcon,
+  ShopIcon,
+  TelegramIcon,
+} from "@/components/Icons";
 
-const sections = [
+type NavLink = { href: string; label: string; Icon: (p: { className?: string }) => React.ReactNode };
+
+const sections: { label: string; links: NavLink[] }[] = [
   {
     label: "Requests",
     links: [
-      { href: "/", label: "Dashboard" },
-      { href: "/?new=1", label: "New request" },
+      { href: "/", label: "Dashboard", Icon: DashboardIcon },
+      { href: "/?new=1", label: "New request", Icon: PlusIcon },
     ],
   },
   {
     label: "Data",
     links: [
-      { href: "/shops", label: "Shops" },
-      { href: "/cars", label: "Cars" },
-      { href: "/models", label: "Models" },
-      { href: "/parts", label: "Parts" },
-      { href: "/categories", label: "Categories" },
+      { href: "/shops", label: "Shops", Icon: ShopIcon },
+      { href: "/cars", label: "Cars", Icon: CarIcon },
+      { href: "/models", label: "Models", Icon: ModelIcon },
+      { href: "/parts", label: "Parts", Icon: PartIcon },
+      { href: "/categories", label: "Categories", Icon: CategoryIcon },
     ],
   },
 ];
+
+const settingsLink: NavLink = { href: "/telegram", label: "Telegram config", Icon: TelegramIcon };
 
 function isActive(pathname: string, href: string) {
   if (href.startsWith("/?")) return false;
@@ -29,44 +44,53 @@ function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(href + "/");
 }
 
+function NavItem({ link, pathname }: { link: NavLink; pathname: string }) {
+  const active = isActive(pathname, link.href);
+  const { Icon } = link;
+  return (
+    <Link
+      href={link.href}
+      className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition ${
+        active
+          ? "bg-blue-50 text-blue-700"
+          : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+      }`}
+    >
+      <Icon className={`h-5 w-5 shrink-0 ${active ? "text-blue-600" : "text-slate-400"}`} />
+      {link.label}
+    </Link>
+  );
+}
+
 export default function Sidebar() {
   const pathname = usePathname();
 
   return (
     <aside className="sticky top-0 flex h-dvh w-60 shrink-0 flex-col border-r border-slate-200 bg-white">
-      <div className="px-5 py-5">
-        <Link href="/" className="text-xl font-bold text-slate-900">
-          Parts<span className="text-blue-600">Pantas</span>
+      <div className="px-4 py-5">
+        <Link href="/">
+          <Logo />
         </Link>
       </div>
       <nav className="flex-1 space-y-6 overflow-y-auto px-3 pb-6">
         {sections.map((section) => (
           <div key={section.label}>
-            <p className="mb-1 px-2 text-xs font-semibold uppercase tracking-wide text-slate-400">
+            <p className="mb-1 px-3 text-xs font-semibold uppercase tracking-wide text-slate-400">
               {section.label}
             </p>
             <ul className="space-y-0.5">
-              {section.links.map((link) => {
-                const active = isActive(pathname, link.href);
-                return (
-                  <li key={link.href}>
-                    <Link
-                      href={link.href}
-                      className={`block rounded-lg px-3 py-2 text-sm font-medium transition ${
-                        active
-                          ? "bg-blue-50 text-blue-700"
-                          : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
-                      }`}
-                    >
-                      {link.label}
-                    </Link>
-                  </li>
-                );
-              })}
+              {section.links.map((link) => (
+                <li key={link.href}>
+                  <NavItem link={link} pathname={pathname} />
+                </li>
+              ))}
             </ul>
           </div>
         ))}
       </nav>
+      <div className="border-t border-slate-200 p-3">
+        <NavItem link={settingsLink} pathname={pathname} />
+      </div>
     </aside>
   );
 }
