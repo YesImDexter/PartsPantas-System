@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Nav from "@/components/Nav";
 import { formatPrice } from "@/lib/price";
+import { formatPickupDate, formatPickupTime } from "@/lib/templates";
 
 type RequestData = {
   id: number;
@@ -13,10 +14,23 @@ type RequestData = {
   partName: string;
   note: string | null;
   status: string;
+  pickupDate: string | null;
+  pickupTime: string | null;
   createdAt: string | null;
 };
 
-type RequestShop = { shopId: number; status: string };
+type RequestShop = { shopId: number; status: string; createdAt: string | null };
+
+// "5 min ago", "2 h ago"
+function since(iso: string | null, now: number) {
+  if (!iso) return "";
+  const mins = Math.max(0, Math.floor((now - new Date(iso).getTime()) / 60000));
+  if (mins < 1) return "just now";
+  if (mins < 60) return `${mins} min ago`;
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return `${hours} h ago`;
+  return `${Math.floor(hours / 24)} d ago`;
+}
 type Quote = {
   id: number;
   shopId: number;
@@ -47,7 +61,14 @@ export default function RequestDetailClient({
   initialMessages: Message[];
   shops: Shop[];
 }) {
-  const [request] = useState(initialRequest);
+  const [request, setRequest] = useState(initialRequest);
+  const [pickupDate, setPickupDate] = useState("");
+  const [pickupTime, setPickupTime] = useState("");
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 30000);
+    return () => clearInterval(t);
+  }, []);
   const [requestShops, setRequestShops] = useState(initialRequestShops);
   const [quotes, setQuotes] = useState(initialQuotes);
   const [messages, setMessages] = useState(initialMessages);
@@ -120,7 +141,11 @@ export default function RequestDetailClient({
       const res = await fetch(`/api/requests/${request.id}/order`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ quoteId: confirmQuote.id }),
+        body: JSON.stringify({
+          quoteId: confirmQuote.id,
+          pickupDate: pickupDate || null,
+          pickupTime: pickupTime || null,
+        }),
       });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
@@ -128,6 +153,12 @@ export default function RequestDetailClient({
         return;
       }
       setConfirmQuote(null);
+      setRequest((r) => ({
+        ...r,
+        status: "ordered",
+        pickupDate: pickupDate || null,
+        pickupTime: pickupTime || null,
+      }));
       const refreshed = await fetch(`/api/requests/${request.id}`, {
         cache: "no-store",
       });
@@ -155,6 +186,7 @@ export default function RequestDetailClient({
     (rs) => rs.status !== "quoted" && rs.status !== "no_stock"
   );
   const noStockShops = requestShops.filter((rs) => rs.status === "no_stock");
+  const waitingCount = noReplyShops.filter((rs) => rs.status !== "failed").length;
   const quotedShopIds = new Set(
     quotes.map((q) => q.shopId)
   );
@@ -193,6 +225,13 @@ export default function RequestDetailClient({
           {ordered && (
             <span className="text-sm text-slate-500">
               order placed with {shopName(quotes.find((q) => q.isChosen)?.shopId ?? -1)}
+            </span>
+          )}
+          {ordered && (request.pickupDate || request.pickupTime) && (
+            <span className="rounded-full bg-slate-100 px-2.5 py-1 text-sm font-medium text-slate-700">
+              Pickup {formatPickupDate(request.pickupDate)}
+              {request.pickupDate && request.pickupTime ? " at " : ""}
+              {formatPickupTime(request.pickupTime)}
             </span>
           )}
         </div>
@@ -272,19 +311,62 @@ export default function RequestDetailClient({
 
       {(noReplyShops.length > 0 || noStockShops.length > 0) && (
         <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-4">
-          <h3 className="mb-2 text-sm font-semibold text-slate-600">
+          <h3 className="mb-3 text-sm font-semibold text-slate-600">
             Other shops
+            {waitingCount > 0 && !ordered && (
+              <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">
+                {waitingCount} still waiting
+              </span>
+            )}
           </h3>
-          <ul className="space-y-1 text-sm text-slate-500">
-            {noReplyShops.map((rs) => (
-              <li key={rs.shopId}>
-                {shopName(rs.shopId)} —{" "}
-                {rs.status === "failed" ? "send failed" : "waiting for reply"}
-              </li>
-            ))}
+          <ul className="space-y-2">
+            {noReplyShops.map((rs) =>
+              rs.status === "failed" ? (
+                <li
+                  key={rs.shopId}
+                  className="flex items-center justify-between rounded-lg border-l-4 border-red-400 bg-red-50 px-3 py-2.5 text-sm"
+                >
+                  <span className="font-medium text-slate-900">{shopName(rs.shopId)}</span>
+                  <span className="rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-semibold text-red-700">
+                    Send failed
+                  </span>
+                </li>
+              ) : (
+                <li
+                  key={rs.shopId}
+                  className="flex items-center justify-between rounded-lg border-l-4 border-amber-400 bg-amber-50 px-3 py-2.5 text-sm"
+                >
+                  <span className="flex items-center gap-2 font-medium text-slate-900">
+                    <span className="relative flex h-2.5 w-2.5">
+                      {!ordered && (
+                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-400 opacity-75" />
+                      )}
+                      <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-amber-500" />
+                    </span>
+                    {shopName(rs.shopId)}
+                  </span>
+                  <span className="flex items-center gap-3">
+                    {rs.createdAt && (
+                      <span className="text-xs text-amber-700">sent {since(rs.createdAt, now)}</span>
+                    )}
+                    <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-800">
+                      Waiting for reply
+                    </span>
+                  </span>
+                </li>
+              )
+            )}
             {noStockShops.map((rs) => (
-              <li key={rs.shopId}>
-                {shopName(rs.shopId)} — no stock
+              <li
+                key={rs.shopId}
+                className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2.5 text-sm"
+              >
+                <span className="text-slate-400 line-through decoration-slate-300">
+                  {shopName(rs.shopId)}
+                </span>
+                <span className="rounded-full bg-slate-200 px-2.5 py-0.5 text-xs font-medium text-slate-500">
+                  No stock
+                </span>
               </li>
             ))}
           </ul>
@@ -368,14 +450,37 @@ export default function RequestDetailClient({
 
       {/* order confirmation (in-page, no browser alert) */}
       {confirmQuote && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-4 sm:items-center">
-          <div className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
+          <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
             <h3 className="text-lg font-bold text-slate-900">Confirm order</h3>
             <p className="mt-2 text-base text-slate-600">
               Order {request.partName.toLowerCase()} from{" "}
               <strong>{shopName(confirmQuote.shopId)}</strong> for{" "}
               <strong>{formatPrice(confirmQuote.priceSen)}</strong>?
             </p>
+            <div className="mt-4">
+              <p className="mb-1 text-sm font-medium text-slate-700">
+                Pickup <span className="font-normal text-slate-400">(optional)</span>
+              </p>
+              <div className="flex gap-2">
+                <input
+                  type="date"
+                  value={pickupDate}
+                  min={new Date().toISOString().slice(0, 10)}
+                  onChange={(e) => setPickupDate(e.target.value)}
+                  className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                />
+                <input
+                  type="time"
+                  value={pickupTime}
+                  onChange={(e) => setPickupTime(e.target.value)}
+                  className="w-32 rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                />
+              </div>
+              <p className="mt-1 text-xs text-slate-500">
+                Added to the shop&apos;s order message when filled in.
+              </p>
+            </div>
             <div className="mt-4 flex gap-2">
               <button
                 onClick={placeOrder}
@@ -385,7 +490,11 @@ export default function RequestDetailClient({
                 {orderPending !== null ? "Ordering…" : "Yes, order"}
               </button>
               <button
-                onClick={() => setConfirmQuote(null)}
+                onClick={() => {
+                  setConfirmQuote(null);
+                  setPickupDate("");
+                  setPickupTime("");
+                }}
                 className="flex-1 rounded-xl border border-slate-300 py-3 text-base font-semibold text-slate-600"
               >
                 Cancel

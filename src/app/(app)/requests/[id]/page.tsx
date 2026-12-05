@@ -46,11 +46,14 @@ export default async function RequestPage({ params }: Params) {
         partName: request.partText ?? (await partNameById(request.partId)),
         note: request.note,
         status: request.status,
+        pickupDate: request.pickupDate,
+        pickupTime: request.pickupTime,
         createdAt: request.createdAt?.toISOString() ?? null,
       }}
       initialRequestShops={requestShops.map((rs) => ({
         shopId: rs.shopId,
         status: rs.status,
+        createdAt: rs.createdAt?.toISOString() ?? null,
       }))}
       initialQuotes={quotes.map((q) => ({
         id: q.id,
