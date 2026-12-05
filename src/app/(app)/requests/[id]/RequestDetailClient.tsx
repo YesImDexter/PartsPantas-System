@@ -65,6 +65,7 @@ export default function RequestDetailClient({
   const [request, setRequest] = useState(initialRequest);
   const [pickupDate, setPickupDate] = useState("");
   const [pickupTime, setPickupTime] = useState("");
+  const [pickupBusy, setPickupBusy] = useState(false);
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 30000);
@@ -186,6 +187,23 @@ export default function RequestDetailClient({
     sortedQuotes.find((q) => q.priceSen !== null && !q.isChosen)?.id ?? null;
   const ordered = request.status !== "open";
 
+  async function setPickedUp(pickedUp: boolean) {
+    setPickupBusy(true);
+    setError(null);
+    const res = await fetch(`/api/requests/${request.id}/pickup`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ pickedUp }),
+    });
+    const data = await res.json().catch(() => ({}));
+    setPickupBusy(false);
+    if (!res.ok) {
+      setError(data.error ?? "Could not update pickup");
+      return;
+    }
+    setRequest((r) => ({ ...r, status: data.status }));
+  }
+
   const noReplyShops = requestShops.filter(
     (rs) =>
       rs.status !== "quoted" &&
@@ -224,10 +242,16 @@ export default function RequestDetailClient({
             className={`rounded-full px-2.5 py-1 text-sm font-medium ${
               request.status === "open"
                 ? "bg-blue-50 text-blue-700"
-                : "bg-green-50 text-green-700"
+                : request.status === "ordered"
+                  ? "bg-amber-50 text-amber-700"
+                  : "bg-green-50 text-green-700"
             }`}
           >
-            {request.status}
+            {request.status === "open"
+              ? "open"
+              : request.status === "ordered"
+                ? "pending pickup"
+                : "picked up"}
           </span>
           {ordered && (
             <span className="text-sm text-slate-500">
@@ -238,6 +262,25 @@ export default function RequestDetailClient({
             <span className="rounded-full bg-slate-100 px-2.5 py-1 text-sm font-medium text-slate-700">
               Pickup {formatPickup(request.pickupDate, request.pickupTime)}
             </span>
+          )}
+          <span className="flex-1" />
+          {request.status === "ordered" && (
+            <button
+              onClick={() => setPickedUp(true)}
+              disabled={pickupBusy}
+              className="rounded-lg bg-green-600 px-4 py-2 text-sm font-semibold text-white hover:bg-green-700 disabled:opacity-50"
+            >
+              {pickupBusy ? "Saving…" : "Mark as picked up"}
+            </button>
+          )}
+          {request.status === "closed" && (
+            <button
+              onClick={() => setPickedUp(false)}
+              disabled={pickupBusy}
+              className="text-sm font-medium text-slate-500 hover:text-slate-800 disabled:opacity-50"
+            >
+              Undo picked up
+            </button>
           )}
         </div>
       </div>
@@ -257,70 +300,91 @@ export default function RequestDetailClient({
         </p>
       )}
 
-      <div className="space-y-3">
-        {sortedQuotes.map((quote, i) => {
-          const isCheapest = quote.id === cheapestId && !ordered;
-          return (
-            <div
-              key={quote.id}
-              className={`rounded-2xl border bg-white p-4 shadow-sm ${
-                quote.isChosen
-                  ? "border-green-500 ring-2 ring-green-200"
-                  : isCheapest
-                    ? "border-blue-400 ring-2 ring-blue-100"
-                    : "border-slate-200"
-              }`}
-            >
-              <div className="flex items-start justify-between gap-2">
-                <div className="flex min-w-0 items-start gap-3">
-                  {avatar(quote.shopId, "md")}
-                  <div className="min-w-0">
-                  <p className="font-semibold text-slate-900">
-                    {shopName(quote.shopId)}
-                    {quote.isChosen && (
-                      <span className="ml-2 rounded-full bg-green-100 px-2 py-0.5 text-xs font-medium text-green-700">
-                        ordered
-                      </span>
-                    )}
-                    {!quote.isChosen && isCheapest && (
-                      <span className="ml-2 rounded-full bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-700">
-                        cheapest
-                      </span>
-                    )}
-                    {quote.rawText.startsWith("Web form:") && (
-                      <span className="ml-2 rounded-full bg-purple-100 px-2 py-0.5 text-xs font-medium text-purple-700">
-                        via form
-                      </span>
-                    )}
-                  </p>
-                  <p className="mt-0.5 text-sm text-slate-500">
-                    {time(quote.createdAt)} · {i + 1} of {sortedQuotes.length}
-                  </p>
-                  </div>
-                </div>
-                <p
-                  className={`shrink-0 text-xl font-bold ${
-                    quote.priceSen === null ? "text-slate-400" : "text-slate-900"
-                  }`}
-                >
-                  {formatPrice(quote.priceSen)}
-                </p>
-              </div>
-              <p className="mt-2 break-words rounded-xl bg-slate-50 p-3 text-sm text-slate-700">
-                &ldquo;{quote.rawText}&rdquo;
-              </p>
-              {!ordered && (
-                <button
-                  onClick={() => setConfirmQuote(quote)}
-                  className="mt-3 w-full rounded-xl bg-green-600 py-3 text-base font-semibold text-white transition hover:bg-green-700"
-                >
-                  Order
-                </button>
-              )}
-            </div>
-          );
-        })}
-      </div>
+      {sortedQuotes.length > 0 && (
+        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+          <table className="w-full text-left text-sm">
+            <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <tr>
+                <th className="w-10 px-4 py-3">#</th>
+                <th className="px-4 py-3">Shop</th>
+                <th className="px-4 py-3 text-right">Price</th>
+                <th className="px-4 py-3">Their reply</th>
+                <th className="px-4 py-3">Received</th>
+                <th className="px-4 py-3 text-right">
+                  <span className="sr-only">Action</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {sortedQuotes.map((quote, i) => {
+                const isCheapest = quote.id === cheapestId && !ordered;
+                return (
+                  <tr
+                    key={quote.id}
+                    className={
+                      quote.isChosen
+                        ? "bg-green-50"
+                        : isCheapest
+                          ? "bg-blue-50/60"
+                          : ordered
+                            ? "text-slate-400"
+                            : ""
+                    }
+                  >
+                    <td className="px-4 py-3 text-slate-400">{i + 1}</td>
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-2.5">
+                        {avatar(quote.shopId)}
+                        <span className="font-medium text-slate-900">{shopName(quote.shopId)}</span>
+                        {quote.isChosen && (
+                          <span className="rounded-full bg-green-100 px-2 py-0.5 text-xs font-medium text-green-700">
+                            ordered
+                          </span>
+                        )}
+                        {isCheapest && (
+                          <span className="rounded-full bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-700">
+                            cheapest
+                          </span>
+                        )}
+                        {quote.rawText.startsWith("Web form:") && (
+                          <span className="rounded-full bg-purple-100 px-2 py-0.5 text-xs font-medium text-purple-700">
+                            via form
+                          </span>
+                        )}
+                      </div>
+                    </td>
+                    <td
+                      className={`whitespace-nowrap px-4 py-3 text-right text-base font-bold tabular-nums ${
+                        quote.priceSen === null ? "text-slate-400" : "text-slate-900"
+                      }`}
+                    >
+                      {formatPrice(quote.priceSen)}
+                    </td>
+                    <td className="max-w-sm px-4 py-3 text-slate-600">
+                      <p className="line-clamp-2 break-words" title={quote.rawText}>
+                        &ldquo;{quote.rawText}&rdquo;
+                      </p>
+                    </td>
+                    <td className="whitespace-nowrap px-4 py-3 text-slate-500">
+                      {time(quote.createdAt)}
+                    </td>
+                    <td className="px-4 py-3 text-right">
+                      {!ordered && (
+                        <button
+                          onClick={() => setConfirmQuote(quote)}
+                          className="rounded-lg bg-green-600 px-4 py-1.5 text-sm font-semibold text-white transition hover:bg-green-700"
+                        >
+                          Order
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
 
       {(noReplyShops.length > 0 || noStockShops.length > 0) && (
         <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-4">
