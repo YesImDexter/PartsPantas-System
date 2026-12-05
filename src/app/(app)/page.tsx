@@ -1,6 +1,7 @@
 import { db, schema } from "@/db";
 import { desc } from "drizzle-orm";
 import { formatPrice } from "@/lib/price";
+import { formatPickup } from "@/lib/templates";
 import Nav from "@/components/Nav";
 import ClickableRow from "@/components/ClickableRow";
 import NewRequestButton from "@/components/NewRequestButton";
@@ -19,7 +20,14 @@ export default async function Home() {
     db.select().from(schema.requestShops),
     getNewRequestData(),
     db.select({ id: schema.parts.id, name: schema.parts.name }).from(schema.parts),
-    db.select({ id: schema.requests.id, status: schema.requests.status }).from(schema.requests),
+    db
+      .select({
+        id: schema.requests.id,
+        status: schema.requests.status,
+        pickupDate: schema.requests.pickupDate,
+        pickupTime: schema.requests.pickupTime,
+      })
+      .from(schema.requests),
     db
       .select({ active: schema.shops.active, chatId: schema.shops.telegramChatId })
       .from(schema.shops),
@@ -32,9 +40,16 @@ export default async function Home() {
   const waiting = requestShops.filter(
     (rs) => openIds.has(rs.requestId) && (rs.status === "sent" || rs.status === "opened")
   ).length;
-  const startOfToday = new Date();
-  startOfToday.setHours(0, 0, 0, 0);
-  const quotesToday = quotes.filter((q) => q.createdAt && q.createdAt >= startOfToday).length;
+  const pendingPickup = allRequests.filter((r) => r.status === "ordered");
+  // earliest scheduled pickup among them, e.g. "Sun, 6 Dec 2026 at 2:30 pm"
+  const nextScheduled = pendingPickup
+    .filter((r) => r.pickupDate)
+    .sort((a, b) =>
+      `${a.pickupDate} ${a.pickupTime ?? ""}`.localeCompare(`${b.pickupDate} ${b.pickupTime ?? ""}`)
+    )[0];
+  const nextPickup = nextScheduled
+    ? formatPickup(nextScheduled.pickupDate, nextScheduled.pickupTime)
+    : "";
   const chosen = quotes.filter((q) => q.isChosen);
   const orderedCount = allRequests.filter((r) => r.status !== "open").length;
   const orderValue = chosen.reduce((sum, q) => sum + (q.priceSen ?? 0), 0);
@@ -62,10 +77,15 @@ export default async function Home() {
       tone: waiting > 0 ? "border-l-amber-500" : "border-l-slate-300",
     },
     {
-      label: "Quotes received",
-      value: quotes.length,
-      note: `${quotesToday} today`,
-      tone: "border-l-violet-500",
+      label: "Pending pickup",
+      value: pendingPickup.length,
+      note:
+        pendingPickup.length === 0
+          ? "nothing to collect"
+          : nextPickup
+            ? `next: ${nextPickup}`
+            : "ordered, not collected",
+      tone: pendingPickup.length > 0 ? "border-l-amber-500" : "border-l-slate-300",
     },
     {
       label: "Orders confirmed",
@@ -172,13 +192,19 @@ export default async function Home() {
                     </td>
                     <td className="px-4 py-3">
                       <span
-                        className={`rounded-full px-2.5 py-1 text-xs font-medium ${
+                        className={`whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-medium ${
                           request.status === "open"
                             ? "bg-blue-50 text-blue-700"
-                            : "bg-green-50 text-green-700"
+                            : request.status === "ordered"
+                              ? "bg-amber-50 text-amber-700"
+                              : "bg-green-50 text-green-700"
                         }`}
                       >
-                        {request.status}
+                        {request.status === "open"
+                          ? "open"
+                          : request.status === "ordered"
+                            ? "pending pickup"
+                            : "picked up"}
                       </span>
                     </td>
                     <td className="px-4 py-3 text-slate-500">
