@@ -68,13 +68,13 @@ export default async function Home() {
       label: "Open requests",
       value: openIds.size,
       note: `${allRequests.length} total`,
-      tone: "border-l-blue-500",
+      tone: "border-blue-100 bg-blue-50",
     },
     {
       label: "Waiting for replies",
       value: waiting,
       note: waiting === 0 ? "all shops answered" : "shops yet to answer",
-      tone: waiting > 0 ? "border-l-amber-500" : "border-l-slate-300",
+      tone: waiting > 0 ? "border-amber-100 bg-amber-50" : "border-slate-200 bg-white",
     },
     {
       label: "Pending pickup",
@@ -85,7 +85,7 @@ export default async function Home() {
           : nextPickup
             ? `next: ${nextPickup}`
             : "ordered, not collected",
-      tone: pendingPickup.length > 0 ? "border-l-amber-500" : "border-l-slate-300",
+      tone: pendingPickup.length > 0 ? "border-amber-100 bg-amber-50" : "border-slate-200 bg-white",
     },
     {
       label: "Orders confirmed",
@@ -96,13 +96,16 @@ export default async function Home() {
           : saved > 0
             ? `${formatPrice(orderValue)} · saved ${formatPrice(saved)}`
             : formatPrice(orderValue),
-      tone: "border-l-green-500",
+      tone: "border-green-100 bg-green-50",
     },
     {
       label: "Shops connected",
       value: `${connectedShops}/${activeShops.length}`,
       note: "on Telegram",
-      tone: connectedShops < activeShops.length ? "border-l-amber-500" : "border-l-green-500",
+      tone:
+        connectedShops < activeShops.length
+          ? "border-amber-100 bg-amber-50"
+          : "border-green-100 bg-green-50",
     },
   ];
 
@@ -118,7 +121,7 @@ export default async function Home() {
         {cards.map((c) => (
           <div
             key={c.label}
-            className={`rounded-xl border border-l-4 border-slate-200 bg-white p-4 shadow-sm ${c.tone}`}
+            className={`rounded-xl border p-4 shadow-sm ${c.tone}`}
           >
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{c.label}</p>
             <p className="mt-1 text-3xl font-bold tabular-nums text-slate-900">{c.value}</p>

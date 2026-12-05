@@ -401,7 +401,7 @@ export default function RequestDetailClient({
               rs.status === "failed" ? (
                 <li
                   key={rs.shopId}
-                  className="flex items-center justify-between rounded-lg border-l-4 border-red-400 bg-red-50 px-3 py-2.5 text-sm"
+                  className="flex items-center justify-between rounded-lg bg-red-50 px-3 py-2.5 text-sm"
                 >
                   <span className="flex items-center gap-2 font-medium text-slate-900">
                     {avatar(rs.shopId)}
@@ -414,10 +414,8 @@ export default function RequestDetailClient({
               ) : (
                 <li
                   key={rs.shopId}
-                  className={`flex items-center justify-between rounded-lg border-l-4 px-3 py-2.5 text-sm ${
-                    rs.status === "opened"
-                      ? "border-blue-400 bg-blue-50"
-                      : "border-amber-400 bg-amber-50"
+                  className={`flex items-center justify-between rounded-lg px-3 py-2.5 text-sm ${
+                    rs.status === "opened" ? "bg-blue-50" : "bg-amber-50"
                   }`}
                 >
                   <span className="flex items-center gap-2 font-medium text-slate-900">
