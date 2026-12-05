@@ -56,14 +56,17 @@ export const CarIcon = (p: IconProps) => (
 
 export const ModelIcon = (p: IconProps) => (
   <Svg {...p}>
-    <path d="M4 7h16M4 12h16M4 17h10" />
+    {/* car seen from the front, to tell models apart from makes */}
+    <path d="m21 8-2 2-1.5-3.7A2 2 0 0 0 15.6 5H8.4a2 2 0 0 0-1.9 1.3L5 10 3 8" />
+    <rect x="3" y="10" width="18" height="8" rx="2" />
+    <path d="M7 14h.01M17 14h.01M5 18v2M19 18v2" />
   </Svg>
 );
 
 export const PartIcon = (p: IconProps) => (
   <Svg {...p}>
-    <circle cx="12" cy="12" r="3" />
-    <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1" />
+    {/* wrench */}
+    <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9l-3.8 3.8Z" />
   </Svg>
 );
 
