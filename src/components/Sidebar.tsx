@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import {
   CarIcon,
   CategoryIcon,
@@ -9,6 +10,7 @@ import {
   MessageIcon,
   DashboardIcon,
   Logo,
+  LogoutIcon,
   ModelIcon,
   PartIcon,
   PlusIcon,
@@ -70,6 +72,15 @@ function NavItem({ link, pathname }: { link: NavLink; pathname: string }) {
 
 export default function Sidebar() {
   const pathname = usePathname();
+  const router = useRouter();
+  const [loggingOut, setLoggingOut] = useState(false);
+
+  async function logout() {
+    setLoggingOut(true);
+    await fetch("/api/auth/logout", { method: "POST" }).catch(() => null);
+    router.replace("/login");
+    router.refresh();
+  }
 
   return (
     <aside className="sticky top-0 flex h-dvh w-60 shrink-0 flex-col border-r border-slate-200 bg-white">
@@ -101,6 +112,16 @@ export default function Sidebar() {
         {settingsLinks.map((link) => (
           <NavItem key={link.href} link={link} pathname={pathname} />
         ))}
+      </div>
+      <div className="border-t border-slate-200 p-3">
+        <button
+          onClick={logout}
+          disabled={loggingOut}
+          className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-red-50 hover:text-red-700 disabled:opacity-50"
+        >
+          <LogoutIcon className="h-5 w-5 shrink-0 text-slate-400" />
+          {loggingOut ? "Logging out…" : "Log out"}
+        </button>
       </div>
     </aside>
   );
