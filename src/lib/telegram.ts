@@ -68,3 +68,32 @@ export async function setWebhook(
     allowed_updates: ["message", "callback_query"],
   });
 }
+
+export type BotInfo = { id: number; username?: string; first_name: string };
+
+export type WebhookInfo = {
+  url: string;
+  pending_update_count: number;
+  last_error_date?: number;
+  last_error_message?: string;
+  max_connections?: number;
+};
+
+export async function getMe(): Promise<BotInfo> {
+  return call<BotInfo>("getMe", {});
+}
+
+export async function getWebhookInfo(): Promise<WebhookInfo> {
+  return call<WebhookInfo>("getWebhookInfo", {});
+}
+
+export async function deleteWebhook(): Promise<boolean> {
+  return call<boolean>("deleteWebhook", {});
+}
+
+// Error text that is safe to show in the UI: never includes the bot token.
+export function safeTelegramError(e: unknown): string {
+  const msg = e instanceof Error ? e.message : String(e);
+  const token = process.env.TELEGRAM_BOT_TOKEN;
+  return token ? msg.split(token).join("***") : msg;
+}
