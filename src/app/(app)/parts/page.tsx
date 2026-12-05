@@ -17,8 +17,6 @@ export default async function PartsPage() {
         id: p.id,
         name: p.name,
         partNumber: p.partNumber,
-        brand: p.brand,
-        typicalPriceSen: p.typicalPriceSen,
         categoryId: p.categoryId,
         categoryName: categoryName.get(p.categoryId) ?? "?",
       }))}

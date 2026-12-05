@@ -75,40 +75,40 @@ export async function seed() {
     }
   }
 
-  // Parts: [name, part number, brand, typical price in RM]
-  const partsByCategory: Record<string, [string, string, string, number][]> = {
+  // Parts: [name, part number]
+  const partsByCategory: Record<string, [string, string][]> = {
     "Engine parts": [
-      ["Air filter", "PP-ENG-001", "Sakura", 35],
-      ["Oil filter", "PP-ENG-002", "Bosch", 18],
-      ["Spark plug", "PP-ENG-003", "NGK", 25],
-      ["Timing belt", "PP-ENG-004", "Gates", 120],
-      ["Water pump", "PP-ENG-005", "Aisin", 180],
-      ["Radiator", "PP-ENG-006", "Denso", 350],
-      ["Engine mounting", "PP-ENG-007", "Hi-Q", 95],
+      ["Air filter", "PP-ENG-001"],
+      ["Oil filter", "PP-ENG-002"],
+      ["Spark plug", "PP-ENG-003"],
+      ["Timing belt", "PP-ENG-004"],
+      ["Water pump", "PP-ENG-005"],
+      ["Radiator", "PP-ENG-006"],
+      ["Engine mounting", "PP-ENG-007"],
     ],
     "Brakes and suspension": [
-      ["Brake pads", "PP-BRK-001", "Bendix", 110],
-      ["Brake disc", "PP-BRK-002", "Brembo", 220],
-      ["Absorber", "PP-BRK-003", "KYB", 260],
-      ["Lower arm", "PP-BRK-004", "555", 150],
+      ["Brake pads", "PP-BRK-001"],
+      ["Brake disc", "PP-BRK-002"],
+      ["Absorber", "PP-BRK-003"],
+      ["Lower arm", "PP-BRK-004"],
     ],
     Electrical: [
-      ["Battery", "PP-ELC-001", "Amaron", 280],
-      ["Alternator", "PP-ELC-002", "Denso", 650],
-      ["Starter motor", "PP-ELC-003", "Bosch", 480],
-      ["Headlamp", "PP-ELC-004", "Depo", 320],
+      ["Battery", "PP-ELC-001"],
+      ["Alternator", "PP-ELC-002"],
+      ["Starter motor", "PP-ELC-003"],
+      ["Headlamp", "PP-ELC-004"],
     ],
     "Body and accessories": [
-      ["Front bumper", "PP-BOD-001", "OEM", 380],
-      ["Rear bumper", "PP-BOD-002", "OEM", 360],
-      ["Side mirror", "PP-BOD-003", "Depo", 170],
-      ["Bonnet", "PP-BOD-004", "OEM", 450],
+      ["Front bumper", "PP-BOD-001"],
+      ["Rear bumper", "PP-BOD-002"],
+      ["Side mirror", "PP-BOD-003"],
+      ["Bonnet", "PP-BOD-004"],
     ],
-    Paint: [["Touch-up paint (by colour code)", "PP-PNT-001", "Nippon Paint", 45]],
+    Paint: [["Touch-up paint (by colour code)", "PP-PNT-001"]],
   };
   for (const [category, list] of Object.entries(partsByCategory)) {
-    for (const [name, partNumber, brand, priceRm] of list) {
-      const details = { partNumber, brand, typicalPriceSen: priceRm * 100 };
+    for (const [name, partNumber] of list) {
+      const details = { partNumber };
       const [existing] = await db
         .select()
         .from(schema.parts)

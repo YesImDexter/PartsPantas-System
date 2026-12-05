@@ -29,9 +29,6 @@ export const parts = sqliteTable("parts", {
     .references(() => categories.id),
   // shop-facing code like "PP-ENG-001", separate from the internal id
   partNumber: text("part_number"), // kept unique by the API
-  brand: text("brand"),
-  // usual market price in sen, a guide for judging quotes
-  typicalPriceSen: integer("typical_price_sen"),
 });
 
 export const shops = sqliteTable("shops", {

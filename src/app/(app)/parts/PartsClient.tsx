@@ -3,14 +3,10 @@
 import { useState } from "react";
 import CrudTable from "@/components/CrudTable";
 
-import { formatPrice } from "@/lib/price";
-
 type Row = {
   id: number;
   name: string;
   partNumber: string | null;
-  brand: string | null;
-  typicalPriceSen: number | null;
   categoryId: number;
   categoryName: string;
 };
@@ -45,29 +41,19 @@ export default function PartsClient({ rows, categories }: { rows: Row[]; categor
             </span>
           ),
         },
-        { label: "Brand", render: (r) => r.brand ?? <span className="text-slate-400">—</span> },
-        {
-          label: "Typical price",
-          className: "text-right",
-          render: (r) => <span className="tabular-nums">{formatPrice(r.typicalPriceSen)}</span>,
-        },
       ]}
       fields={[
         { name: "partNumber", label: "Part number", placeholder: "e.g. PP-ENG-008" },
         { name: "name", label: "Part", placeholder: "e.g. Clutch kit", required: true },
         { name: "categoryId", label: "Category", type: "select", options: categories, required: true },
-        { name: "brand", label: "Brand", placeholder: "e.g. Bosch" },
-        { name: "typicalPrice", label: "Typical price (RM)", type: "number", placeholder: "e.g. 120" },
       ]}
-      emptyValues={{ partNumber: "", name: "", brand: "", typicalPrice: "", categoryId: categoryId ? String(categoryId) : "" }}
+      emptyValues={{ partNumber: "", name: "", categoryId: categoryId ? String(categoryId) : "" }}
       toValues={(r) => ({
         partNumber: r.partNumber ?? "",
         name: r.name,
         categoryId: String(r.categoryId),
-        brand: r.brand ?? "",
-        typicalPrice: r.typicalPriceSen === null ? "" : String(r.typicalPriceSen / 100),
       })}
-      searchText={(r) => `${r.partNumber ?? ""} ${r.name} ${r.brand ?? ""} ${r.categoryName}`}
+      searchText={(r) => `${r.partNumber ?? ""} ${r.name} ${r.categoryName}`}
       create={{
         url: "/api/cars",
         body: (v) => ({
@@ -75,8 +61,6 @@ export default function PartsClient({ rows, categories }: { rows: Row[]; categor
           name: v.name,
           categoryId: Number(v.categoryId),
           partNumber: v.partNumber,
-          brand: v.brand,
-          typicalPrice: v.typicalPrice,
         }),
       }}
       update={{
@@ -85,8 +69,6 @@ export default function PartsClient({ rows, categories }: { rows: Row[]; categor
           name: v.name,
           categoryId: Number(v.categoryId),
           partNumber: v.partNumber,
-          brand: v.brand,
-          typicalPrice: v.typicalPrice,
         }),
       }}
       deleteUrl={(id) => `/api/parts/${id}`}

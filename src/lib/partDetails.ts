@@ -3,11 +3,9 @@ import { db, schema } from "@/db";
 
 export type PartDetailsInput = {
   partNumber?: string | null;
-  brand?: string | null;
-  typicalPrice?: string | number | null; // in RM
 };
 
-type Details = Partial<Pick<typeof schema.parts.$inferInsert, "partNumber" | "brand" | "typicalPriceSen">>;
+type Details = Partial<Pick<typeof schema.parts.$inferInsert, "partNumber">>;
 
 // Returns the column updates, or an error message.
 export async function parsePartDetails(
@@ -30,18 +28,6 @@ export async function parsePartDetails(
       if (clash.length > 0) return { error: `Part number ${partNumber} is already used` };
     }
     details.partNumber = partNumber;
-  }
-
-  if (body.brand !== undefined) details.brand = body.brand?.trim() || null;
-
-  if (body.typicalPrice !== undefined) {
-    const raw = String(body.typicalPrice ?? "").trim();
-    if (raw === "") details.typicalPriceSen = null;
-    else {
-      const rm = Number(raw);
-      if (!Number.isFinite(rm) || rm < 0) return { error: "Typical price must be a number" };
-      details.typicalPriceSen = Math.round(rm * 100);
-    }
   }
 
   return { details };
