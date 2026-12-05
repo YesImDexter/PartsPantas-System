@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db, schema } from "@/db";
-import { eq } from "drizzle-orm";
+import { count, eq } from "drizzle-orm";
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -82,4 +82,33 @@ export async function PATCH(request: NextRequest, { params }: Params) {
     return NextResponse.json({ error: "Shop not found" }, { status: 404 });
   }
   return NextResponse.json({ shop });
+}
+
+export async function DELETE(_request: NextRequest, { params }: Params) {
+  const { id } = await params;
+  const shopId = Number(id);
+  if (!Number.isInteger(shopId)) {
+    return NextResponse.json({ error: "Invalid shop id" }, { status: 400 });
+  }
+
+  // Shops with request history are kept so old quotes and chats still show
+  // who sent them. Mark those inactive instead.
+  const [[sent], [quoted], [chatted]] = await Promise.all([
+    db.select({ n: count() }).from(schema.requestShops).where(eq(schema.requestShops.shopId, shopId)),
+    db.select({ n: count() }).from(schema.quotes).where(eq(schema.quotes.shopId, shopId)),
+    db.select({ n: count() }).from(schema.messages).where(eq(schema.messages.shopId, shopId)),
+  ]);
+  if (sent.n + quoted.n + chatted.n > 0) {
+    return NextResponse.json(
+      { error: "This shop has request history. Mark it inactive instead." },
+      { status: 409 }
+    );
+  }
+
+  await db.delete(schema.shopCategories).where(eq(schema.shopCategories.shopId, shopId));
+  const [row] = await db.delete(schema.shops).where(eq(schema.shops.id, shopId)).returning();
+  if (!row) {
+    return NextResponse.json({ error: "Shop not found" }, { status: 404 });
+  }
+  return NextResponse.json({ ok: true });
 }
