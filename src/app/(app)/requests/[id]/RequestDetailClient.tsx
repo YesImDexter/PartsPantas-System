@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Nav from "@/components/Nav";
 import { formatPrice } from "@/lib/price";
+import ShopAvatar from "@/components/ShopAvatar";
 import { formatPickup } from "@/lib/templates";
 
 type RequestData = {
@@ -46,7 +47,7 @@ type Message = {
   text: string;
   createdAt: string | null;
 };
-type Shop = { id: number; name: string };
+type Shop = { id: number; name: string; image?: string | null };
 
 export default function RequestDetailClient({
   initialRequest,
@@ -81,6 +82,9 @@ export default function RequestDetailClient({
   const busyRef = useRef(false);
 
   const shopName = (id: number) => shops.find((s) => s.id === id)?.name ?? "?";
+  const avatar = (id: number, size: "sm" | "md" = "sm") => (
+    <ShopAvatar name={shopName(id)} src={shops.find((s) => s.id === id)?.image} size={size} />
+  );
 
   // refresh data every 5 seconds while the page is open
   useEffect(() => {
@@ -268,7 +272,9 @@ export default function RequestDetailClient({
               }`}
             >
               <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0">
+                <div className="flex min-w-0 items-start gap-3">
+                  {avatar(quote.shopId, "md")}
+                  <div className="min-w-0">
                   <p className="font-semibold text-slate-900">
                     {shopName(quote.shopId)}
                     {quote.isChosen && (
@@ -290,6 +296,7 @@ export default function RequestDetailClient({
                   <p className="mt-0.5 text-sm text-slate-500">
                     {time(quote.createdAt)} · {i + 1} of {sortedQuotes.length}
                   </p>
+                  </div>
                 </div>
                 <p
                   className={`shrink-0 text-xl font-bold ${
@@ -332,7 +339,10 @@ export default function RequestDetailClient({
                   key={rs.shopId}
                   className="flex items-center justify-between rounded-lg border-l-4 border-red-400 bg-red-50 px-3 py-2.5 text-sm"
                 >
-                  <span className="font-medium text-slate-900">{shopName(rs.shopId)}</span>
+                  <span className="flex items-center gap-2 font-medium text-slate-900">
+                    {avatar(rs.shopId)}
+                    {shopName(rs.shopId)}
+                  </span>
                   <span className="rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-semibold text-red-700">
                     Send failed
                   </span>
@@ -353,6 +363,7 @@ export default function RequestDetailClient({
                         <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-amber-500" />
                       </span>
                     )}
+                    {avatar(rs.shopId)}
                     {shopName(rs.shopId)}
                   </span>
                   <span className="flex items-center gap-3">
@@ -379,8 +390,11 @@ export default function RequestDetailClient({
                 key={rs.shopId}
                 className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2.5 text-sm"
               >
-                <span className="text-slate-400 line-through decoration-slate-300">
-                  {shopName(rs.shopId)}
+                <span className="flex items-center gap-2">
+                  <span className="opacity-50 grayscale">{avatar(rs.shopId)}</span>
+                  <span className="text-slate-400 line-through decoration-slate-300">
+                    {shopName(rs.shopId)}
+                  </span>
                 </span>
                 <span className="rounded-full bg-slate-200 px-2.5 py-0.5 text-xs font-medium text-slate-500">
                   No stock
@@ -402,12 +416,13 @@ export default function RequestDetailClient({
               <button
                 key={rs.shopId}
                 onClick={() => setChatShop(rs.shopId)}
-                className={`shrink-0 rounded-full border px-3.5 py-1.5 text-sm font-medium ${
+                className={`flex shrink-0 items-center gap-2 rounded-full border py-1 pl-1 pr-3.5 text-sm font-medium ${
                   chatShop === rs.shopId
                     ? "border-blue-600 bg-blue-600 text-white"
                     : "border-slate-300 bg-white text-slate-600"
                 }`}
               >
+                {avatar(rs.shopId)}
                 {shopName(rs.shopId)}
                 {quotedShopIds.has(rs.shopId) ? " 💬" : ""}
               </button>

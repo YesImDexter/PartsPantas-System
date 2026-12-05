@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import { db, schema } from "@/db";
 import type { NewRequestData } from "@/components/NewRequestForm";
+import { shopImages } from "@/lib/shopImages";
 
 export async function getNewRequestData(): Promise<NewRequestData> {
   const [makes, models, parts, categories, shops, shopCategories] = await Promise.all([
@@ -12,6 +13,7 @@ export async function getNewRequestData(): Promise<NewRequestData> {
     db.select().from(schema.shopCategories),
   ]);
 
+  const images = shopImages(shops.map((s) => s.name));
   return {
     makes: makes.map((m) => ({ id: m.id, name: m.name })),
     models,
@@ -21,6 +23,7 @@ export async function getNewRequestData(): Promise<NewRequestData> {
       id: s.id,
       name: s.name,
       telegramChatId: s.telegramChatId,
+      image: images[s.name] ?? null,
       categoryIds: shopCategories.filter((sc) => sc.shopId === s.id).map((sc) => sc.categoryId),
     })),
   };

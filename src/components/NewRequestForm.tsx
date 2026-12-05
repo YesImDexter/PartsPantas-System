@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import ShopAvatar from "@/components/ShopAvatar";
 
 type Make = { id: number; name: string };
 type Model = {
@@ -18,6 +19,7 @@ type Shop = {
   name: string;
   telegramChatId: number | null;
   categoryIds: number[];
+  image?: string | null;
 };
 
 export type NewRequestData = {
@@ -326,6 +328,7 @@ export default function NewRequestForm({
                     onChange={() => toggleShop(shop.id)}
                     className="h-4 w-4"
                   />
+                  <ShopAvatar name={shop.name} src={shop.image} size="sm" />
                   <span className="flex-1 text-sm font-medium text-slate-900">
                     {shop.name}
                   </span>

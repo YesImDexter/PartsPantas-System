@@ -2,6 +2,7 @@ import RequestDetailClient from "./RequestDetailClient";
 import { db, schema } from "@/db";
 import { asc, eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
+import { shopImages } from "@/lib/shopImages";
 
 export const dynamic = "force-dynamic";
 
@@ -70,7 +71,10 @@ export default async function RequestPage({ params }: Params) {
         text: m.text,
         createdAt: m.createdAt?.toISOString() ?? null,
       }))}
-      shops={shops.map((s) => ({ id: s.id, name: s.name }))}
+      shops={(() => {
+        const images = shopImages(shops.map((s) => s.name));
+        return shops.map((s) => ({ id: s.id, name: s.name, image: images[s.name] ?? null }));
+      })()}
     />
   );
 }

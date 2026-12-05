@@ -1,5 +1,6 @@
 import { db, schema } from "@/db";
 import ShopsClient, { type ShopWithCategories } from "./ShopsClient";
+import { shopImages } from "@/lib/shopImages";
 
 export const dynamic = "force-dynamic";
 
@@ -10,8 +11,10 @@ async function getShops(): Promise<ShopWithCategories[]> {
     db.select().from(schema.shopCategories),
   ]);
 
+  const images = shopImages(shops.map((s) => s.name));
   return shops.map((shop) => ({
     ...shop,
+    image: images[shop.name] ?? null,
     createdAt: shop.createdAt?.toISOString() ?? null,
     categoryIds: shopCategories
       .filter((sc) => sc.shopId === shop.id)

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import CrudTable from "@/components/CrudTable";
 import Modal from "@/components/Modal";
+import ShopAvatar from "@/components/ShopAvatar";
 
 export type ShopWithCategories = {
   id: number;
@@ -14,6 +15,7 @@ export type ShopWithCategories = {
   createdAt: string | null;
   categoryIds: number[];
   categoryNames: string[];
+  image: string | null;
 };
 
 type Category = { id: number; name: string };
@@ -45,9 +47,12 @@ export default function ShopsClient({
           {
             label: "Shop",
             render: (s) => (
-              <div>
-                <p className="font-medium text-slate-900">{s.name}</p>
-                {s.phone && <p className="text-xs text-slate-500">{s.phone}</p>}
+              <div className="flex items-center gap-3">
+                <ShopAvatar name={s.name} src={s.image} />
+                <div>
+                  <p className="font-medium text-slate-900">{s.name}</p>
+                  {s.phone && <p className="text-xs text-slate-500">{s.phone}</p>}
+                </div>
               </div>
             ),
           },
