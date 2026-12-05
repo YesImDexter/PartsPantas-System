@@ -52,7 +52,8 @@ bot token, password and secrets.
    separate from the one running `npm run dev`:
 
    ```bash
-   brew install ngrok
+   brew install ngrok - MacOS
+   winget install Ngrok.Ngrok - Windows
    ```
 
    Sign up free at [ngrok.com](https://ngrok.com), copy your authtoken from
