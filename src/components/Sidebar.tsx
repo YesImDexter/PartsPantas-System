@@ -122,24 +122,24 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
           <NavItem key={link.href} link={link} pathname={pathname} onNavigate={onNavigate} />
         ))}
       </div>
-      <div className="border-t border-slate-200 p-3">
-        <button
-          onClick={logout}
-          disabled={loggingOut}
-          className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-red-50 hover:text-red-700 disabled:opacity-50"
-        >
-          <LogoutIcon className="h-5 w-5 shrink-0 text-slate-400" />
-          {loggingOut ? "Logging out…" : "Log out"}
-        </button>
-      </div>
-    </div>
-  );
-}
-
-export default function Sidebar() {
-  return (
-    <aside className="sticky top-0 flex h-dvh w-60 shrink-0 flex-col border-r border-slate-200 bg-white">
-      <SidebarContent />
+      <div className="border-t border-slate-200 p-3">
+        <button
+          onClick={logout}
+          disabled={loggingOut}
+          className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-red-50 hover:text-red-700 disabled:opacity-50"
+        >
+          <LogoutIcon className="h-5 w-5 shrink-0 text-slate-400" />
+          {loggingOut ? "Logging out…" : "Log out"}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export default function Sidebar() {
+  return (
+    <aside className="sticky top-0 flex h-dvh w-60 shrink-0 flex-col border-r border-slate-200 bg-white">
+      <SidebarContent />
     </aside>
   );
 }

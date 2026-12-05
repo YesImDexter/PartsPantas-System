@@ -109,8 +109,11 @@ export default async function Home() {
         actions={<NewRequestButton data={formData} />}
       />
 
-      <DashboardCards s={stats} />
-
+      <div className="flex flex-col gap-6">
+        <div className="order-2 md:order-none">
+          <DashboardCards s={stats} />
+        </div>
+        <div className="order-1 md:order-none">
       {recentRequests.length === 0 ? (
         <p className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center text-slate-500">
           No requests yet. Create your first one to ask shops for prices.
@@ -262,6 +265,8 @@ export default async function Home() {
           </div>
         </>
       )}
+        </div>
+      </div>
     </main>
   );
 }

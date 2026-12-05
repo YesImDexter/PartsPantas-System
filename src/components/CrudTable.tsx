@@ -155,7 +155,7 @@ export default function CrudTable<Row extends { id: number }>(props: Props<Row>)
               : `${filtered.length} of ${rows.length}`}
           </span>
         </div>
-        <div className="overflow-x-auto">
+        <div className="hidden overflow-x-auto md:block">
         <table className="w-full min-w-[40rem] text-left text-sm">
           <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
             <tr>
@@ -224,6 +224,58 @@ export default function CrudTable<Row extends { id: number }>(props: Props<Row>)
           </tbody>
         </table>
         </div>
+
+        {/* phones: one card per row, main field first, big action buttons */}
+        <ul className="divide-y divide-slate-100 md:hidden">
+          {filtered.length === 0 && (
+            <li className="px-4 py-10 text-center text-slate-500">
+              {rows.length === 0
+                ? `No ${props.title.toLowerCase()} yet. Add the first one.`
+                : "Nothing matches your search."}
+            </li>
+          )}
+          {filtered.map((row) => (
+            <li key={row.id} className="p-4">
+              <button
+                type="button"
+                onClick={() => openEdit(row)}
+                className="block w-full min-w-0 text-left"
+              >
+                {columns.length > 0 && (
+                  <span className="block truncate font-semibold text-slate-900">
+                    {columns[0].render(row)}
+                  </span>
+                )}
+                <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+                  {columns.slice(1).map((c) => (
+                    <div key={c.label} className="min-w-0">
+                      <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">
+                        {c.label}
+                      </dt>
+                      <dd className="truncate text-slate-800">{c.render(row)}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </button>
+              <div className="mt-3 flex gap-2" onClick={(e) => e.stopPropagation()}>
+                {props.rowActions?.(row)}
+                <button
+                  onClick={() => openEdit(row)}
+                  className="min-h-[44px] flex-1 rounded-lg border border-slate-300 text-sm font-medium text-blue-600 hover:bg-blue-50"
+                >
+                  Edit
+                </button>
+                <button
+                  onClick={() => remove(row, String(props.toValues(row).name ?? row.id))}
+                  disabled={busy}
+                  className="min-h-[44px] flex-1 rounded-lg border border-red-200 text-sm font-medium text-red-600 hover:bg-red-50 disabled:opacity-50"
+                >
+                  Delete
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
       </div>
 
       {props.footer}

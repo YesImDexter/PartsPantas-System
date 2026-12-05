@@ -48,13 +48,13 @@ function Card({
 }) {
   return (
     <section
-      className={`flex flex-col rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_1px_3px_rgba(15,23,42,0.06)] ${className}`}
+      className={`flex flex-col rounded-2xl border border-slate-200/80 bg-white p-4 md:p-5 shadow-[0_1px_3px_rgba(15,23,42,0.06)] ${className}`}
     >
-      <div className="flex items-start justify-between gap-3">
+      <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
         <p className="text-sm font-medium text-slate-600">{label}</p>
         {pill && (
           <span
-            className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-semibold ${PILL[pillTone]}`}
+            className={`inline-flex max-w-full items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold ${PILL[pillTone]}`}
           >
             <span className={`h-1.5 w-1.5 rounded-full ${DOT[pillTone]}`} />
             {pill}
@@ -78,9 +78,9 @@ export default function DashboardCards({ s }: { s: DashboardStats }) {
   const connectedPct = pct(s.shopsConnected, s.shopsActive);
 
   return (
-    <div className="mb-6 grid grid-cols-6 gap-4">
+    <div className="mb-6 grid grid-cols-1 gap-3 md:grid-cols-6 md:gap-4">
       <Card
-        className="col-span-2"
+        className="md:col-span-2"
         label="Open requests"
         value={s.open}
         caption={`${s.total} requests in total`}
@@ -104,7 +104,7 @@ export default function DashboardCards({ s }: { s: DashboardStats }) {
       </Card>
 
       <Card
-        className="col-span-2"
+        className="md:col-span-2"
         label="Waiting for replies"
         value={s.replies.waiting}
         caption="shops yet to answer open requests"
@@ -133,7 +133,7 @@ export default function DashboardCards({ s }: { s: DashboardStats }) {
       </Card>
 
       <Card
-        className="col-span-2"
+        className="md:col-span-2"
         label="Orders confirmed"
         value={s.ordered}
         caption={s.ordered === 0 ? "no orders yet" : `${formatPrice(s.spentSen)} spent`}
@@ -161,7 +161,7 @@ export default function DashboardCards({ s }: { s: DashboardStats }) {
       </Card>
 
       <Card
-        className="col-span-3"
+        className="md:col-span-3"
         label="Pending pickup"
         value={s.pickups.length}
         pill={s.pickups.length === 0 ? "all collected" : "to collect"}
@@ -192,7 +192,7 @@ export default function DashboardCards({ s }: { s: DashboardStats }) {
       </Card>
 
       <Card
-        className="col-span-3"
+        className="md:col-span-3"
         label="Shops connected"
         value={
           <>

@@ -41,15 +41,15 @@ export default async function DatabasePage() {
           <h2 className="mb-4 text-sm font-semibold uppercase tracking-wide text-slate-500">
             Connection
           </h2>
-          <div className="flex justify-between border-b border-slate-100 py-2.5 text-sm">
+          <div className="flex flex-col gap-0.5 border-b border-slate-100 py-2.5 text-sm sm:flex-row sm:justify-between sm:gap-4">
             <span className="text-slate-500">Type</span>
             <span className="font-medium text-slate-900">{target.kind}</span>
           </div>
-          <div className="flex justify-between border-b border-slate-100 py-2.5 text-sm">
+          <div className="flex flex-col gap-0.5 border-b border-slate-100 py-2.5 text-sm sm:flex-row sm:justify-between sm:gap-4">
             <span className="text-slate-500">Location</span>
             <span className="break-all font-medium text-slate-900">{target.where}</span>
           </div>
-          <div className="flex justify-between py-2.5 text-sm">
+          <div className="flex flex-col gap-0.5 py-2.5 text-sm sm:flex-row sm:justify-between sm:gap-4">
             <span className="text-slate-500">Auth token</span>
             <span className="font-medium text-slate-900">
               {url ? (process.env.DATABASE_AUTH_TOKEN ? "Set" : "Missing") : "Not needed"}
@@ -78,7 +78,7 @@ export default async function DatabasePage() {
           </div>
         </section>
 
-        <section className="col-span-2 rounded-xl border border-red-200 bg-white p-5 shadow-sm">
+        <section className="md:col-span-2 rounded-xl border border-red-200 bg-white p-5 shadow-sm">
           <h2 className="mb-1 text-sm font-semibold uppercase tracking-wide text-red-600">
             Danger zone
           </h2>
