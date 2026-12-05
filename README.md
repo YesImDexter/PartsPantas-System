@@ -136,6 +136,26 @@ All of these come in the shared `.env`; you normally only change `APP_URL`.
 | `APP_URL` | public base URL: your ngrok address locally, the Vercel address live |
 | `DATABASE_URL` / `DATABASE_AUTH_TOKEN` | Turso only; empty locally |
 
+### Making a random string
+
+`TELEGRAM_WEBHOOK_SECRET` and `SESSION_SECRET` just need to be long random
+strings. Generate one per variable with:
+
+```bash
+openssl rand -hex 24
+```
+
+It prints something like `3f9c1a...` (48 characters). Paste each into
+`.env`:
+
+```bash
+TELEGRAM_WEBHOOK_SECRET=paste-the-first-random-string-here
+SESSION_SECRET=paste-a-second-random-string-here
+```
+
+Everyone using the shared `.env` should keep the same values. If you
+change `TELEGRAM_WEBHOOK_SECRET`, press **Set webhook** again; changing
+`SESSION_SECRET` logs everyone out.
 
 ## How a shop joins
 
