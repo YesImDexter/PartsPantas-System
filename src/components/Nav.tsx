@@ -1,29 +1,19 @@
-import Link from "next/link";
-
-export default function Nav({ title }: { title: string }) {
+export default function Nav({
+  title,
+  subtitle,
+  actions,
+}: {
+  title: string;
+  subtitle?: string;
+  actions?: React.ReactNode;
+}) {
   return (
-    <header className="mb-6">
-      <nav className="mb-2 flex items-center gap-2 text-sm">
-        <Link
-          href="/"
-          className="rounded-lg px-2.5 py-1.5 font-medium text-slate-500 hover:bg-slate-100"
-        >
-          Home
-        </Link>
-        <Link
-          href="/shops"
-          className="rounded-lg px-2.5 py-1.5 font-medium text-slate-500 hover:bg-slate-100"
-        >
-          Shops
-        </Link>
-        <Link
-          href="/lists"
-          className="rounded-lg px-2.5 py-1.5 font-medium text-slate-500 hover:bg-slate-100"
-        >
-          Lists
-        </Link>
-      </nav>
-      <h1 className="text-2xl font-bold text-slate-900">{title}</h1>
+    <header className="mb-6 flex items-end justify-between gap-4">
+      <div>
+        <h1 className="text-2xl font-bold text-slate-900">{title}</h1>
+        {subtitle && <p className="mt-1 text-sm text-slate-500">{subtitle}</p>}
+      </div>
+      {actions && <div className="flex shrink-0 gap-2">{actions}</div>}
     </header>
   );
 }

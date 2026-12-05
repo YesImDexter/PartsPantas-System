@@ -56,7 +56,7 @@ export default function ListsClient({
   }
 
   return (
-    <main className="mx-auto min-h-dvh max-w-md px-4 py-6">
+    <main className="mx-auto max-w-6xl px-8 py-8">
       <Nav title="Lists" />
 
       {error && (

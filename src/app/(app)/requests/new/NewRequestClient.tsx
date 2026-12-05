@@ -166,7 +166,7 @@ export default function NewRequestClient({
   const labelClass = "mb-1.5 block text-base font-medium text-slate-700";
 
   return (
-    <main className="mx-auto min-h-dvh max-w-md px-4 py-6">
+    <main className="mx-auto max-w-6xl px-8 py-8">
       <Nav title="New request" />
 
       {error && (

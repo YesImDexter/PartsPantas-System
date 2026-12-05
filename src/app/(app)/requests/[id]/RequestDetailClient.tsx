@@ -169,7 +169,7 @@ export default function RequestDetailClient({
       : "";
 
   return (
-    <main className="mx-auto min-h-dvh max-w-md px-4 py-6">
+    <main className="mx-auto max-w-6xl px-8 py-8">
       <Nav title={`${request.makeName} ${request.modelName}`} />
 
       <div className="mb-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
