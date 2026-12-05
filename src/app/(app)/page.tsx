@@ -9,7 +9,7 @@ import { getNewRequestData } from "@/lib/newRequestData";
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const [recentRequests, quotes, requestShops, formData, parts] = await Promise.all([
+  const [recentRequests, quotes, requestShops, formData, parts, allRequests, shops] = await Promise.all([
     db
       .select()
       .from(schema.requests)
@@ -19,9 +19,72 @@ export default async function Home() {
     db.select().from(schema.requestShops),
     getNewRequestData(),
     db.select({ id: schema.parts.id, name: schema.parts.name }).from(schema.parts),
+    db.select({ id: schema.requests.id, status: schema.requests.status }).from(schema.requests),
+    db
+      .select({ active: schema.shops.active, chatId: schema.shops.telegramChatId })
+      .from(schema.shops),
   ]);
   // older requests saved only the part id, so fall back to the parts table
   const partName = new Map(parts.map((p) => [p.id, p.name]));
+
+  // summary cards
+  const openIds = new Set(allRequests.filter((r) => r.status === "open").map((r) => r.id));
+  const waiting = requestShops.filter(
+    (rs) => openIds.has(rs.requestId) && (rs.status === "sent" || rs.status === "opened")
+  ).length;
+  const startOfToday = new Date();
+  startOfToday.setHours(0, 0, 0, 0);
+  const quotesToday = quotes.filter((q) => q.createdAt && q.createdAt >= startOfToday).length;
+  const chosen = quotes.filter((q) => q.isChosen);
+  const orderedCount = allRequests.filter((r) => r.status !== "open").length;
+  const orderValue = chosen.reduce((sum, q) => sum + (q.priceSen ?? 0), 0);
+  // what choosing the cheapest saved vs the highest quote on the same request
+  const saved = chosen.reduce((sum, q) => {
+    const prices = quotes
+      .filter((o) => o.requestId === q.requestId && o.priceSen !== null)
+      .map((o) => o.priceSen!);
+    return prices.length > 1 && q.priceSen !== null ? sum + Math.max(...prices) - q.priceSen : sum;
+  }, 0);
+  const activeShops = shops.filter((s) => s.active);
+  const connectedShops = activeShops.filter((s) => s.chatId !== null).length;
+
+  const cards: { label: string; value: string | number; note: string; tone: string }[] = [
+    {
+      label: "Open requests",
+      value: openIds.size,
+      note: `${allRequests.length} total`,
+      tone: "border-l-blue-500",
+    },
+    {
+      label: "Waiting for replies",
+      value: waiting,
+      note: waiting === 0 ? "all shops answered" : "shops yet to answer",
+      tone: waiting > 0 ? "border-l-amber-500" : "border-l-slate-300",
+    },
+    {
+      label: "Quotes received",
+      value: quotes.length,
+      note: `${quotesToday} today`,
+      tone: "border-l-violet-500",
+    },
+    {
+      label: "Orders confirmed",
+      value: orderedCount,
+      note:
+        orderedCount === 0
+          ? "none yet"
+          : saved > 0
+            ? `${formatPrice(orderValue)} · saved ${formatPrice(saved)}`
+            : formatPrice(orderValue),
+      tone: "border-l-green-500",
+    },
+    {
+      label: "Shops connected",
+      value: `${connectedShops}/${activeShops.length}`,
+      note: "on Telegram",
+      tone: connectedShops < activeShops.length ? "border-l-amber-500" : "border-l-green-500",
+    },
+  ];
 
   return (
     <main className="mx-auto max-w-6xl px-8 py-8">
@@ -30,6 +93,21 @@ export default async function Home() {
         subtitle="Recent part requests and the quotes shops sent back."
         actions={<NewRequestButton data={formData} />}
       />
+
+      <div className="mb-6 grid grid-cols-5 gap-4">
+        {cards.map((c) => (
+          <div
+            key={c.label}
+            className={`rounded-xl border border-l-4 border-slate-200 bg-white p-4 shadow-sm ${c.tone}`}
+          >
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{c.label}</p>
+            <p className="mt-1 text-3xl font-bold tabular-nums text-slate-900">{c.value}</p>
+            <p className="mt-1 truncate text-xs text-slate-500" title={c.note}>
+              {c.note}
+            </p>
+          </div>
+        ))}
+      </div>
 
       {recentRequests.length === 0 ? (
         <p className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center text-slate-500">
