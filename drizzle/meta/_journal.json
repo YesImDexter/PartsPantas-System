@@ -36,6 +36,13 @@
       "when": 1796453108024,
       "tag": "0004_quote_form",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1796475523276,
+      "tag": "0005_part_details",
+      "breakpoints": true
     }
   ]
 }

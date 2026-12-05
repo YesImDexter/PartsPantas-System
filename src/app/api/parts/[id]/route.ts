@@ -2,11 +2,12 @@ import { NextRequest, NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { fail, parseId, readJson, type IdParams } from "@/lib/api";
+import { parsePartDetails, type PartDetailsInput } from "@/lib/partDetails";
 
 export async function PATCH(request: NextRequest, { params }: IdParams) {
   const id = await parseId(params);
   if (!id) return fail("Invalid id");
-  const body = await readJson<{ name?: string; categoryId?: number }>(request);
+  const body = await readJson<{ name?: string; categoryId?: number } & PartDetailsInput>(request);
   if (!body) return fail("Invalid request");
 
   const updates: Partial<typeof schema.parts.$inferInsert> = {};
@@ -24,6 +25,9 @@ export async function PATCH(request: NextRequest, { params }: IdParams) {
     if (!category) return fail("Category not found", 404);
     updates.categoryId = body.categoryId;
   }
+  const parsed = await parsePartDetails(body, id);
+  if ("error" in parsed) return fail(parsed.error);
+  Object.assign(updates, parsed.details);
   if (Object.keys(updates).length === 0) return fail("Nothing to update");
 
   const [row] = await db

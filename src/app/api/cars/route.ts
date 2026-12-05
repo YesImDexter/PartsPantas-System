@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db, schema } from "@/db";
+import { parsePartDetails, type PartDetailsInput } from "@/lib/partDetails";
 import { eq } from "drizzle-orm";
 
 // Cars, models and parts for the request form dropdowns, plus the add forms
@@ -24,7 +25,7 @@ type CreateBody = {
   categoryId?: number;
   yearFrom?: number;
   yearTo?: number;
-};
+} & PartDetailsInput;
 
 export async function POST(request: NextRequest) {
   let body: CreateBody;
@@ -80,9 +81,13 @@ export async function POST(request: NextRequest) {
       if (!category) {
         return NextResponse.json({ error: "Category not found" }, { status: 404 });
       }
+      const parsed = await parsePartDetails(body);
+      if ("error" in parsed) {
+        return NextResponse.json({ error: parsed.error }, { status: 400 });
+      }
       const [row] = await db
         .insert(schema.parts)
-        .values({ name, categoryId: body.categoryId! })
+        .values({ name, categoryId: body.categoryId!, ...parsed.details })
         .returning();
       return NextResponse.json({ part: row }, { status: 201 });
     }
