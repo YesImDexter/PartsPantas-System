@@ -44,7 +44,8 @@ export default function OwnerAlerts(props: Props) {
     const data = await run({ action: "link" });
     if (data?.link) {
       setLink(data.link);
-      setQr(await QRCode.toDataURL(data.link, { width: 200, margin: 1 }));
+      // QR opens the Telegram app directly; the web link below is the backup
+      setQr(await QRCode.toDataURL(data.appLink ?? data.link, { width: 200, margin: 1 }));
     }
   }
 
@@ -123,7 +124,8 @@ export default function OwnerAlerts(props: Props) {
               )}
               <div className="min-w-0 flex-1 text-sm">
                 <p className="mb-1 text-xs text-slate-500">
-                  One-time link. Open on the owner&apos;s phone, then refresh this page.
+                  One-time link. Scan the QR with the owner&apos;s phone to open Telegram, or
+                  send them this link if the QR doesn&apos;t open it. Then refresh this page.
                 </p>
                 <a
                   href={link}

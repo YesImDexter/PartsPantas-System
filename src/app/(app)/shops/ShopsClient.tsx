@@ -169,8 +169,9 @@ export default function ShopsClient({
       {joinShop && joinLinks[joinShop.id] && (
         <Modal title={`Connect ${joinShop.name}`} onClose={() => setJoinShop(null)}>
           <p className="mb-4 text-sm text-slate-600">
-            Share this link or QR code with the shop. They open it in Telegram and
-            press Start.
+            The shop scans the QR with their phone camera to open Telegram, then
+            presses Start. If the QR doesn&apos;t open Telegram, send them the link
+            below instead.
           </p>
           <div className="flex flex-col items-center gap-4">
             {qrCodes[joinShop.id] && (

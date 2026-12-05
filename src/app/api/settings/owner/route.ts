@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { getSettings, setSetting } from "@/lib/settings";
 import { safeTelegramError, sendMessage } from "@/lib/telegram";
+import { botStartLinks } from "@/lib/telegramLinks";
 
 type Body =
   | { action: "link" }
@@ -22,7 +23,8 @@ export async function POST(request: NextRequest) {
       // New one-time code each time; the webhook clears it once used.
       const code = crypto.randomBytes(8).toString("hex");
       await setSetting("owner_link_code", code);
-      return NextResponse.json({ link: `https://t.me/${username}?start=owner_${code}` });
+      const links = botStartLinks(username, `owner_${code}`);
+      return NextResponse.json({ link: links.web, appLink: links.app });
     }
     case "disconnect": {
       await setSetting("owner_chat_id", null);

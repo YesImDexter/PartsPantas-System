@@ -1,6 +1,7 @@
 import { db, schema } from "@/db";
 import ShopsClient, { type ShopWithCategories } from "./ShopsClient";
 import { shopImages } from "@/lib/shopImages";
+import { botStartLinks } from "@/lib/telegramLinks";
 
 export const dynamic = "force-dynamic";
 
@@ -39,8 +40,10 @@ export default async function ShopsPage() {
   const QRCode = (await import("qrcode")).default;
   for (const shop of shops) {
     if (botUsername) {
-      joinLinks[shop.id] = `https://t.me/${botUsername}?start=${shop.joinCode}`;
-      qrCodes[shop.id] = await QRCode.toDataURL(joinLinks[shop.id], {
+      const links = botStartLinks(botUsername, shop.joinCode);
+      joinLinks[shop.id] = links.web;
+      // the QR opens the Telegram app directly; the web link stays as backup
+      qrCodes[shop.id] = await QRCode.toDataURL(links.app, {
         width: 220,
         margin: 1,
       });
