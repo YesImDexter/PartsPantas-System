@@ -8,7 +8,7 @@ const sections = [
     label: "Requests",
     links: [
       { href: "/", label: "Dashboard" },
-      { href: "/requests/new", label: "New request" },
+      { href: "/?new=1", label: "New request" },
     ],
   },
   {
@@ -24,6 +24,7 @@ const sections = [
 ];
 
 function isActive(pathname: string, href: string) {
+  if (href.startsWith("/?")) return false;
   if (href === "/") return pathname === "/";
   return pathname === href || pathname.startsWith(href + "/");
 }

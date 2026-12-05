@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import Nav from "@/components/Nav";
 
 type Make = { id: number; name: string };
 type Model = {
@@ -12,6 +11,7 @@ type Model = {
   yearFrom: number;
   yearTo: number;
 };
+type Category = { id: number; name: string };
 type Part = { id: number; name: string; categoryId: number };
 type Shop = {
   id: number;
@@ -20,34 +20,22 @@ type Shop = {
   categoryIds: number[];
 };
 
-const CATEGORIES = [
-  "Engine parts",
-  "Brakes and suspension",
-  "Electrical",
-  "Body and accessories",
-  "Paint",
-] as const;
-
-// categories table uses names as the stable key (seeded fixed list)
-const CATEGORY_LABEL_TO_ID: Record<string, number> = {
-  "Engine parts": 1,
-  "Brakes and suspension": 2,
-  Electrical: 3,
-  "Body and accessories": 4,
-  Paint: 5,
-};
-
-export default function NewRequestClient({
-  makes,
-  models,
-  parts,
-  shops,
-}: {
+export type NewRequestData = {
   makes: Make[];
   models: Model[];
   parts: Part[];
+  categories: Category[];
   shops: Shop[];
-}) {
+};
+
+export default function NewRequestForm({
+  makes,
+  models,
+  parts,
+  categories,
+  shops,
+  onCancel,
+}: NewRequestData & { onCancel?: () => void }) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -162,20 +150,12 @@ export default function NewRequestClient({
   }
 
   const inputClass =
-    "w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-lg text-slate-900";
-  const labelClass = "mb-1.5 block text-base font-medium text-slate-700";
+    "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100";
+  const labelClass = "mb-1 block text-sm font-medium text-slate-700";
 
   return (
-    <main className="mx-auto max-w-6xl px-8 py-8">
-      <Nav title="New request" />
-
-      {error && (
-        <p className="mb-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600">
-          {error}
-        </p>
-      )}
-
-      <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+    <div>
+      <div className="grid grid-cols-3 gap-4">
         <div>
           <label htmlFor="make" className={labelClass}>
             Car make
@@ -239,6 +219,7 @@ export default function NewRequestClient({
           </select>
         </div>
 
+        <div className="col-span-3 grid grid-cols-2 gap-4">
         <div>
           <label htmlFor="category" className={labelClass}>
             Part category
@@ -250,9 +231,9 @@ export default function NewRequestClient({
             className={inputClass}
           >
             <option value="">Choose category…</option>
-            {CATEGORIES.map((name) => (
-              <option key={name} value={CATEGORY_LABEL_TO_ID[name]}>
-                {name}
+            {categories.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
               </option>
             ))}
           </select>
@@ -282,8 +263,10 @@ export default function NewRequestClient({
           </select>
         </div>
 
+        </div>
+
         {partId === "other" && (
-          <div>
+          <div className="col-span-3">
             <label htmlFor="partText" className={labelClass}>
               Part name
             </label>
@@ -297,7 +280,7 @@ export default function NewRequestClient({
           </div>
         )}
 
-        <div>
+        <div className="col-span-3">
           <label htmlFor="note" className={labelClass}>
             Note (optional)
           </label>
@@ -313,9 +296,9 @@ export default function NewRequestClient({
       </div>
 
       {categoryId !== "" && (
-        <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-          <h2 className="mb-1 text-lg font-semibold text-slate-900">Shops</h2>
-          <p className="mb-3 text-sm text-slate-500">
+        <div className="mt-5 border-t border-slate-200 pt-4">
+          <h3 className="mb-1 text-sm font-semibold text-slate-900">Shops</h3>
+          <p className="mb-3 text-xs text-slate-500">
             Shops with this category are ticked. Untick any you don&apos;t want
             to ask. Not-connected shops cannot be ticked.
           </p>
@@ -324,7 +307,7 @@ export default function NewRequestClient({
               No active shops. Add shops first on the Shops page.
             </p>
           )}
-          <div className="space-y-2">
+          <div className="grid max-h-56 grid-cols-2 gap-2 overflow-y-auto">
             {shops.map((shop) => {
               const connected = shop.telegramChatId !== null;
               const inCategory = shop.categoryIds.includes(categoryId);
@@ -332,7 +315,7 @@ export default function NewRequestClient({
               return (
                 <label
                   key={shop.id}
-                  className={`flex items-center gap-3 rounded-xl border px-3 py-3 ${
+                  className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 ${
                     checked ? "border-blue-500 bg-blue-50" : "border-slate-200"
                   } ${!connected ? "opacity-50" : ""}`}
                 >
@@ -341,9 +324,9 @@ export default function NewRequestClient({
                     checked={checked}
                     disabled={!connected}
                     onChange={() => toggleShop(shop.id)}
-                    className="h-6 w-6"
+                    className="h-4 w-4"
                   />
-                  <span className="flex-1 text-base font-medium text-slate-900">
+                  <span className="flex-1 text-sm font-medium text-slate-900">
                     {shop.name}
                   </span>
                   {!connected && (
@@ -361,13 +344,30 @@ export default function NewRequestClient({
         </div>
       )}
 
-      <button
-        onClick={send}
-        disabled={busy || !canSend}
-        className="mt-6 w-full rounded-2xl bg-blue-600 py-4 text-lg font-semibold text-white shadow-md transition hover:bg-blue-700 disabled:opacity-50"
-      >
-        {busy ? "Sending…" : "Send to shops"}
-      </button>
-    </main>
+      {error && (
+        <p className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+          {error}
+        </p>
+      )}
+
+      <div className="mt-5 flex justify-end gap-2">
+        {onCancel && (
+          <button
+            type="button"
+            onClick={onCancel}
+            className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+          >
+            Cancel
+          </button>
+        )}
+        <button
+          onClick={send}
+          disabled={busy || !canSend}
+          className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+        >
+          {busy ? "Sending…" : "Send to shops"}
+        </button>
+      </div>
+    </div>
   );
 }

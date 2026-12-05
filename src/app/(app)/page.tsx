@@ -3,11 +3,13 @@ import { db, schema } from "@/db";
 import { desc } from "drizzle-orm";
 import { formatPrice } from "@/lib/price";
 import Nav from "@/components/Nav";
+import NewRequestButton from "@/components/NewRequestButton";
+import { getNewRequestData } from "@/lib/newRequestData";
 
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const [recentRequests, quotes, requestShops] = await Promise.all([
+  const [recentRequests, quotes, requestShops, formData] = await Promise.all([
     db
       .select()
       .from(schema.requests)
@@ -15,6 +17,7 @@ export default async function Home() {
       .limit(20),
     db.select().from(schema.quotes),
     db.select().from(schema.requestShops),
+    getNewRequestData(),
   ]);
 
   return (
@@ -22,14 +25,7 @@ export default async function Home() {
       <Nav
         title="Dashboard"
         subtitle="Recent part requests and the quotes shops sent back."
-        actions={
-          <Link
-            href="/requests/new"
-            className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
-          >
-            + New request
-          </Link>
-        }
+        actions={<NewRequestButton data={formData} />}
       />
 
       {recentRequests.length === 0 ? (
