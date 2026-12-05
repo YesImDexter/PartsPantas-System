@@ -48,6 +48,9 @@ export default async function Home() {
                 <th className="px-4 py-3">Pending</th>
                 <th className="px-4 py-3">Status</th>
                 <th className="px-4 py-3">Created</th>
+                <th className="px-4 py-3 text-right">
+                  <span className="sr-only">Actions</span>
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -70,15 +73,11 @@ export default async function Home() {
 
                 return (
                   <tr key={request.id} className="hover:bg-slate-50">
-                    <td className="px-4 py-3 text-slate-400">
-                      <Link href={href}>{request.id}</Link>
-                    </td>
+                    <td className="px-4 py-3 text-slate-400">{request.id}</td>
                     <td className="px-4 py-3 font-medium text-slate-900">
-                      <Link href={href} className="hover:text-blue-600">
-                        {request.partText ??
-                          (request.partId !== null ? partName.get(request.partId) : null) ??
-                          "Part"}
-                      </Link>
+                      {request.partText ??
+                        (request.partId !== null ? partName.get(request.partId) : null) ??
+                        "Part"}
                     </td>
                     <td className="px-4 py-3 text-slate-600">
                       {request.makeName} {request.modelName} {request.year}
@@ -105,6 +104,14 @@ export default async function Home() {
                     </td>
                     <td className="px-4 py-3 text-slate-500">
                       {request.createdAt?.toLocaleDateString("en-MY")}
+                    </td>
+                    <td className="px-4 py-3 text-right">
+                      <Link
+                        href={href}
+                        className="inline-block rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:border-blue-500 hover:bg-blue-50 hover:text-blue-700"
+                      >
+                        View
+                      </Link>
                     </td>
                   </tr>
                 );
