@@ -57,7 +57,11 @@ export default async function Home() {
                   .filter((p): p is number => p !== null);
                 const cheapest = prices.length > 0 ? Math.min(...prices) : null;
                 const waiting = requestShops.filter(
-                  (rs) => rs.requestId === request.id && rs.status !== "quoted"
+                  (rs) =>
+                    rs.requestId === request.id &&
+                    rs.status !== "quoted" &&
+                    rs.status !== "form_quoted" &&
+                    rs.status !== "no_stock"
                 ).length;
                 const href = `/requests/${request.id}`;
 

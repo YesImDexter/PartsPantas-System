@@ -183,7 +183,10 @@ export default function RequestDetailClient({
   const ordered = request.status !== "open";
 
   const noReplyShops = requestShops.filter(
-    (rs) => rs.status !== "quoted" && rs.status !== "no_stock"
+    (rs) =>
+      rs.status !== "quoted" &&
+      rs.status !== "form_quoted" &&
+      rs.status !== "no_stock"
   );
   const noStockShops = requestShops.filter((rs) => rs.status === "no_stock");
   const waitingCount = noReplyShops.filter((rs) => rs.status !== "failed").length;
@@ -278,6 +281,11 @@ export default function RequestDetailClient({
                         cheapest
                       </span>
                     )}
+                    {quote.rawText.startsWith("Web form:") && (
+                      <span className="ml-2 rounded-full bg-purple-100 px-2 py-0.5 text-xs font-medium text-purple-700">
+                        via form
+                      </span>
+                    )}
                   </p>
                   <p className="mt-0.5 text-sm text-slate-500">
                     {time(quote.createdAt)} · {i + 1} of {sortedQuotes.length}
@@ -332,23 +340,35 @@ export default function RequestDetailClient({
               ) : (
                 <li
                   key={rs.shopId}
-                  className="flex items-center justify-between rounded-lg border-l-4 border-amber-400 bg-amber-50 px-3 py-2.5 text-sm"
+                  className={`flex items-center justify-between rounded-lg border-l-4 px-3 py-2.5 text-sm ${
+                    rs.status === "opened"
+                      ? "border-blue-400 bg-blue-50"
+                      : "border-amber-400 bg-amber-50"
+                  }`}
                 >
                   <span className="flex items-center gap-2 font-medium text-slate-900">
-                    <span className="relative flex h-2.5 w-2.5">
-                      {!ordered && (
+                    {rs.status !== "opened" && !ordered && (
+                      <span className="relative flex h-2.5 w-2.5">
                         <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-400 opacity-75" />
-                      )}
-                      <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-amber-500" />
-                    </span>
+                        <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-amber-500" />
+                      </span>
+                    )}
                     {shopName(rs.shopId)}
                   </span>
                   <span className="flex items-center gap-3">
                     {rs.createdAt && (
-                      <span className="text-xs text-amber-700">sent {since(rs.createdAt, now)}</span>
+                      <span className={`text-xs ${rs.status === "opened" ? "text-blue-700" : "text-amber-700"}`}>
+                        sent {since(rs.createdAt, now)}
+                      </span>
                     )}
-                    <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-800">
-                      Waiting for reply
+                    <span
+                      className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                        rs.status === "opened"
+                          ? "bg-blue-100 text-blue-800"
+                          : "bg-amber-100 text-amber-800"
+                      }`}
+                    >
+                      {rs.status === "opened" ? "Opened form link" : "Waiting for reply"}
                     </span>
                   </span>
                 </li>

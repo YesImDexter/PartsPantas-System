@@ -82,9 +82,15 @@ export const requestShops = sqliteTable("request_shops", {
     .notNull()
     .references(() => shops.id),
   telegramMessageId: integer("telegram_message_id"),
-  status: text("status", { enum: ["sent", "quoted", "no_stock", "failed"] })
+  // secret link for the web quote form (/quote/<token>); the token is the
+  // only access control on that page
+  formToken: text("form_token").notNull().unique(),
+  status: text("status", {
+    enum: ["sent", "opened", "quoted", "form_quoted", "no_stock", "failed"],
+  })
     .notNull()
     .default("sent"),
+  submittedAt: integer("submitted_at", { mode: "timestamp_ms" }),
   createdAt: integer("created_at", { mode: "timestamp_ms" })
     .notNull()
     .default(sql`CURRENT_TIMESTAMP`),
@@ -100,6 +106,9 @@ export const quotes = sqliteTable("quotes", {
     .references(() => shops.id),
   priceSen: integer("price_sen"),
   rawText: text("raw_text").notNull(),
+  // web form extras (null for chat quotes)
+  conditionNote: text("condition_note"),
+  pickupNote: text("pickup_note"),
   isChosen: integer("is_chosen", { mode: "boolean" }).notNull().default(false),
   createdAt: integer("created_at", { mode: "timestamp_ms" })
     .notNull()

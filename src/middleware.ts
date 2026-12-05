@@ -2,9 +2,15 @@ import { NextRequest, NextResponse } from "next/server";
 import { verifySessionToken } from "@/lib/tokens";
 
 // Gate every page and API route behind the session cookie, except /login,
-// the login endpoint itself, and the Telegram webhook (Telegram has its own
-// secret check).
-const PUBLIC_PATHS = ["/login", "/api/auth/login", "/api/telegram"];
+// the login endpoint itself, the Telegram webhook (Telegram has its own
+// secret check) and the shop quote form (its token is the access control).
+const PUBLIC_PATHS = [
+  "/login",
+  "/api/auth/login",
+  "/api/telegram",
+  "/quote",
+  "/api/quote",
+];
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;

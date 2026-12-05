@@ -15,6 +15,7 @@ export type TemplateKey =
   | "invalid_join"
   | "not_partner"
   | "unmatched_reply"
+  | "form_confirm"
   | "owner_connected"
   | "owner_quote"
   | "owner_reply"
@@ -40,6 +41,7 @@ export const PLACEHOLDER_HELP: Record<string, string> = {
   pickup: "Pickup date and/or time, e.g. Sun, 6 Dec 2026 at 2:30 pm",
   pickup_date: "Pickup date only, e.g. Sun, 6 Dec 2026",
   pickup_time: "Pickup time only, e.g. 2:30 pm",
+  form_url: "Link to the web quote form",
   reply: "The shop's message, word for word",
   link: "Link to the request in the app (needs APP_URL)",
   owner: "Owner's Telegram name",
@@ -51,7 +53,7 @@ export const TEMPLATE_DEFS: TemplateDef[] = [
     label: "Price request",
     description: "Sent to each shop when you send a new request.",
     placeholders: ["car", "model", "year", "part", "note", "shop"],
-    body: "Salam boss. {car} {model} {year}, {part}. Ada stok? Berapa harga? Please Reply to this message with your price.[[\nNote: {note}]]",
+    body: "Salam boss. {car} {model} {year}, {part}. Ada stok? Berapa harga? Reply to this message with your price.[[\nOr submit it here: {form_url}]][[\nNote: {note}]]",
   },
   {
     key: "no_stock_button",
@@ -103,6 +105,13 @@ export const TEMPLATE_DEFS: TemplateDef[] = [
     body: "Noted, terima kasih. But I could not match this to an open request — please use Reply on the request message, or wait for a new request.",
   },
   {
+    key: "form_confirm",
+    label: "Form submission received",
+    description: "Sent to a shop after it submits the web quote form.",
+    placeholders: ["shop", "price", "car", "model", "year", "part"],
+    body: "Terima kasih {shop}! Your price of {price} for {car} {model} {year}, {part} has been received.",
+  },
+  {
     key: "owner_connected",
     label: "Owner: connected",
     description: "Sent to the owner when they open the owner link and press Start.",
@@ -150,6 +159,7 @@ export const SAMPLE_VALUES: Record<string, string> = {
   pickup: "Sun, 6 Dec 2026 at 2:30 pm",
   pickup_date: "Sun, 6 Dec 2026",
   pickup_time: "2:30 pm",
+  form_url: "https://your-app.vercel.app/quote/a1b2c3d4",
   reply: "Ada boss, RM180 ori. Boleh ambil esok.",
   link: "https://your-app.vercel.app/requests/12",
   owner: "Pak Ali",

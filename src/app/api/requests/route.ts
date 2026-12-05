@@ -4,6 +4,7 @@ import { desc, eq, inArray } from "drizzle-orm";
 import { sendMessage } from "@/lib/telegram";
 import { getTemplateBody } from "@/lib/templateStore";
 import { renderTemplate } from "@/lib/templates";
+import { createFormToken, quoteFormUrl } from "@/lib/formTokens";
 
 export const dynamic = "force-dynamic";
 
@@ -119,6 +120,7 @@ export async function POST(request: NextRequest) {
       .values({
         requestId: created.id,
         shopId: shop.id,
+        formToken: createFormToken(),
         status: "sent",
         createdAt: new Date(),
       })
@@ -131,6 +133,7 @@ export async function POST(request: NextRequest) {
       part: partName.toLowerCase(),
       note: created.note,
       shop: shop.name,
+      form_url: quoteFormUrl(rs.formToken),
     });
 
     try {

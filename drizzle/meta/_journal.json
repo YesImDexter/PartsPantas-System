@@ -29,6 +29,13 @@
       "when": 1796442200676,
       "tag": "0003_opposite_paibok",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1796453108024,
+      "tag": "0004_quote_form",
+      "breakpoints": true
     }
   ]
 }
