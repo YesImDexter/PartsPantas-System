@@ -1,6 +1,6 @@
 # PartsPantas
 
-Spare-part prices from many shops, in one tap. A mobile-friendly web app for a
+Spare-part prices from many shops, in one tap. A desktop web app for a
 part-time mechanic: pick a car and a part, the app asks all matching shops
 through a Telegram bot at the same time, replies are collected into a
 comparison table, and one tap places the order.
@@ -13,17 +13,52 @@ comparison table, and one tap places the order.
   same code, switched by `DATABASE_URL`
 - **Telegram Bot API** called with plain `fetch` (no bot framework)
 
-## Setup
+## Local development
 
-```bash
-npm install
-cp .env.example .env    # then fill in the values (below)
-npm run db:migrate      # create tables
-npm run seed            # sample cars, parts, 3 shops (safe to re-run)
-npm run dev             # http://localhost:3000
-```
+Uses a local SQLite file at `data/app.db`, no account needed.
 
-Log in with `APP_PASSWORD`.
+1. Install and create your env file:
+
+   ```bash
+   npm install
+   cp .env.example .env
+   ```
+
+2. In `.env`, fill in `APP_PASSWORD` and `SESSION_SECRET` (and the Telegram
+   values if you want the bot). **Leave `DATABASE_URL` and
+   `DATABASE_AUTH_TOKEN` empty** so the app uses the local file.
+3. Create the data folder and the tables:
+
+   ```bash
+   mkdir -p data
+   npm run db:migrate
+   ```
+
+4. Add the sample cars, parts and shops (safe to re-run):
+
+   ```bash
+   npm run seed
+   ```
+
+5. Start the app and open http://localhost:3000, then log in with your
+   `APP_PASSWORD`:
+
+   ```bash
+   npm run dev
+   ```
+
+Run only one `npm run dev` at a time. Several dev servers in the same folder
+share the `.next` build folder and can hang each other.
+
+## Pages
+
+| Page | What it does |
+|---|---|
+| `/` | Dashboard: recent requests; **New request** opens the request form in a dialog |
+| `/requests/[id]` | Quote comparison, chat with each shop, place the order |
+| `/shops` | Shops table: add, edit, delete, Telegram join link and QR code |
+| `/cars`, `/models`, `/parts`, `/categories` | One table each, with add, edit and delete in a dialog |
+| `/telegram` | Telegram config: bot status, webhook status and set/reset, which env vars are set |
 
 ## Environment variables
 
@@ -44,7 +79,8 @@ Generate random secrets with `openssl rand -hex 32`.
 1. Message **@BotFather** in Telegram → `/newbot` → follow the prompts (e.g.
    `PartsPantasBot`). Copy the token into `TELEGRAM_BOT_TOKEN` and the
    username (without @) into `TELEGRAM_BOT_USERNAME`.
-2. After deploying, register the webhook:
+2. After deploying, register the webhook from the **Telegram config** page
+   (needs an https `APP_URL`), or from the terminal:
 
    ```bash
    APP_URL=https://your-app.vercel.app npm run set-webhook
@@ -52,8 +88,8 @@ Generate random secrets with `openssl rand -hex 32`.
 
 ## How a shop joins
 
-Open **/shops** in the app. Each shop has a join link
-(`https://t.me/<bot>?start=<code>`) with a QR code. Send it to the shop —
+Open **/shops** in the app and click **Join link** on a shop to get its link
+(`https://t.me/<bot>?start=<code>`) and QR code. Send it to the shop —
 they open it in Telegram, press **Start**, and the shop shows as connected.
 Until then the shop is "Not connected" and cannot be sent requests.
 
@@ -72,16 +108,45 @@ Until then the shop is "Not connected" and cannot be sent requests.
 5. **Order** — confirm on a quote and the shop receives the order
    confirmation; the request is marked ordered.
 
-## Deploy (Vercel + Turso)
+## Live site (Turso + Vercel)
 
-1. Create a Turso database; put its URL and auth token in
-   `DATABASE_URL` / `DATABASE_AUTH_TOKEN`.
-2. Push to GitHub and import the repo in Vercel; set all env vars from the
-   table above (with `APP_URL` set to the deployment URL).
-3. Apply the schema once: `DATABASE_URL=... npx drizzle-kit push`.
-4. Run `npm run set-webhook` (locally with the production env vars, or via
-   the Turso/Vercel CLI).
-5. Optional: seed once with the production env vars, `npm run seed`.
+1. Install the Turso CLI and log in:
+
+   ```bash
+   brew install tursodatabase/tap/turso
+   turso auth login
+   ```
+
+2. Create the database:
+
+   ```bash
+   turso db create partspantas
+   ```
+
+3. Get its URL and an auth token:
+
+   ```bash
+   turso db show partspantas --url
+   turso db tokens create partspantas
+   ```
+
+4. Put them in `.env` as `DATABASE_URL` and `DATABASE_AUTH_TOKEN`, then
+   create the tables and seed the live database:
+
+   ```bash
+   npm run db:migrate
+   npm run seed
+   ```
+
+   `drizzle.config.ts` and the app both read `DATABASE_URL`, so with it set
+   these commands target Turso instead of the local file. Clear the two
+   variables again to go back to local development.
+5. In Vercel, add the same environment variables (all of them from the table
+   above, with `APP_URL` set to the deployment URL) under **Settings →
+   Environment Variables**, then redeploy.
+6. Register the Telegram webhook: open **Telegram config** in the app and
+   click **Set webhook**, or run `npm run set-webhook` with the production
+   env vars.
 
 ## Notes
 
