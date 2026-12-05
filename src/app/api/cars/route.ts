@@ -2,8 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { db, schema } from "@/db";
 import { eq } from "drizzle-orm";
 
-// Cars, models and parts for the request form dropdowns, plus add forms on
-// the /lists page.
+// Cars, models and parts for the request form dropdowns, plus the add forms
+// on the /cars, /models and /parts pages.
 export async function GET() {
   const [makes, models, parts] = await Promise.all([
     db.select().from(schema.carMakes).orderBy(schema.carMakes.name),
