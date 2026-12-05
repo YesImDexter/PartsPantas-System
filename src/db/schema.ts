@@ -131,3 +131,9 @@ export const messageTemplates = sqliteTable("message_templates", {
     .notNull()
     .default(sql`CURRENT_TIMESTAMP`),
 });
+
+// Small key/value store for app settings (owner alerts, etc.).
+export const settings = sqliteTable("settings", {
+  key: text("key").primaryKey(),
+  value: text("value").notNull(),
+});

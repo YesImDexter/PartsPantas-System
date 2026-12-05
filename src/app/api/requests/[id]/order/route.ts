@@ -4,6 +4,7 @@ import { and, eq, ne } from "drizzle-orm";
 import { sendMessage } from "@/lib/telegram";
 import { formatPrice } from "@/lib/price";
 import { renderMessage } from "@/lib/templateStore";
+import { alertOwner, requestLink } from "@/lib/ownerAlerts";
 import { formatPickup, formatPickupDate, formatPickupTime } from "@/lib/templates";
 
 export const dynamic = "force-dynamic";
@@ -79,7 +80,7 @@ export async function POST(request: NextRequest, { params }: Params) {
     .from(schema.shops)
     .where(eq(schema.shops.id, quote.shopId));
 
-  const confirmText = await renderMessage("order_confirm", {
+  const orderVars = {
     car: req.makeName,
     model: req.modelName,
     year: String(req.year),
@@ -89,7 +90,8 @@ export async function POST(request: NextRequest, { params }: Params) {
     pickup: formatPickup(pickupDate, pickupTime),
     pickup_date: formatPickupDate(pickupDate),
     pickup_time: formatPickupTime(pickupTime),
-  });
+  };
+  const confirmText = await renderMessage("order_confirm", orderVars);
   if (shop?.telegramChatId !== null && shop) {
     try {
       await sendMessage(shop.telegramChatId!, confirmText);
@@ -104,6 +106,8 @@ export async function POST(request: NextRequest, { params }: Params) {
       console.error("order confirm send failed:", e);
     }
   }
+
+  await alertOwner("order", "owner_order", { ...orderVars, link: requestLink(requestId) });
 
   return NextResponse.json({ ok: true });
 }

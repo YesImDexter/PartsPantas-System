@@ -6,8 +6,10 @@ import {
   sendMessage,
   type TelegramUpdate,
 } from "@/lib/telegram";
-import { parsePriceSen } from "@/lib/price";
 import { renderMessage } from "@/lib/templateStore";
+import { alertOwner, requestLink } from "@/lib/ownerAlerts";
+import { getSettings, setSetting } from "@/lib/settings";
+import { formatPrice, parsePriceSen } from "@/lib/price";
 
 export const dynamic = "force-dynamic";
 
@@ -57,12 +59,19 @@ async function handleMessage(message: NonNullable<TelegramUpdate["message"]>) {
 
   const startMatch = text.match(/^\/start\s+(\S+)$/);
   if (startMatch) {
-    await handleStart(chatId, startMatch[1]);
+    if (startMatch[1].startsWith("owner_")) {
+      await handleOwnerStart(chatId, startMatch[1].slice("owner_".length), message);
+    } else {
+      await handleStart(chatId, startMatch[1]);
+    }
     return;
   }
 
   const shop = await findShopByChatId(chatId);
   if (!shop) {
+    // the owner's chat only receives alerts; don't answer it like a stranger
+    const { owner_chat_id } = await getSettings(["owner_chat_id"]);
+    if (owner_chat_id === String(chatId)) return;
     await sendMessage(chatId, await renderMessage("not_partner"));
     return;
   }
@@ -88,6 +97,48 @@ async function handleStart(chatId: number, joinCode: string) {
       .where(eq(schema.shops.id, shop.id));
   }
   await sendMessage(chatId, await renderMessage("shop_joined", { shop: shop.name }));
+}
+
+// ---------- owner joining (/start owner_<code>) ----------
+
+async function handleOwnerStart(
+  chatId: number,
+  code: string,
+  message: NonNullable<TelegramUpdate["message"]>
+) {
+  const { owner_link_code } = await getSettings(["owner_link_code"]);
+  if (!owner_link_code || code !== owner_link_code) {
+    await sendMessage(chatId, await renderMessage("invalid_join"));
+    return;
+  }
+  const name =
+    [message.from?.first_name, message.from?.username && `@${message.from.username}`]
+      .filter(Boolean)
+      .join(" ") || "Owner";
+  await setSetting("owner_chat_id", String(chatId));
+  await setSetting("owner_name", name);
+  await setSetting("owner_link_code", null); // one-time link
+  await sendMessage(
+    chatId,
+    await renderMessage("owner_connected", { owner: message.from?.first_name ?? name })
+  );
+}
+
+function requestVars(req: typeof schema.requests.$inferSelect, partName: string) {
+  return {
+    car: req.makeName,
+    model: req.modelName,
+    year: String(req.year),
+    part: partName.toLowerCase(),
+    link: requestLink(req.id),
+  };
+}
+
+async function partNameFor(req: typeof schema.requests.$inferSelect) {
+  if (req.partText) return req.partText;
+  if (req.partId === null) return "part";
+  const [part] = await db.select().from(schema.parts).where(eq(schema.parts.id, req.partId));
+  return part?.name ?? "part";
 }
 
 // ---------- shop replies ----------
@@ -135,6 +186,17 @@ async function handleShopReply(
           eq(schema.requestShops.shopId, shop.id)
         )
       );
+  }
+
+  const vars = {
+    ...requestVars(request, await partNameFor(request)),
+    shop: shop.name,
+    reply: text,
+  };
+  if (priceSen !== null) {
+    await alertOwner("shop_reply", "owner_quote", { ...vars, price: formatPrice(priceSen) });
+  } else {
+    await alertOwner("shop_reply", "owner_reply", vars);
   }
 }
 
@@ -237,6 +299,14 @@ async function handleCallbackQuery(
     shop.telegramChatId!,
     await renderMessage("no_stock_thanks", { shop: shop.name })
   );
+
+  const [req] = await db.select().from(schema.requests).where(eq(schema.requests.id, requestId));
+  if (req) {
+    await alertOwner("shop_reply", "owner_no_stock", {
+      ...requestVars(req, await partNameFor(req)),
+      shop: shop.name,
+    });
+  }
 }
 
 async function findShopByChatId(chatId: number) {

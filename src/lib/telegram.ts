@@ -1,9 +1,12 @@
 // Minimal Telegram Bot API client over fetch, per the spec (no framework).
 const API_BASE = "https://api.telegram.org/bot";
 
+export type TelegramUser = { id: number; first_name?: string; username?: string };
+
 export type TelegramMessage = {
   message_id: number;
   chat: { id: number };
+  from?: TelegramUser;
   reply_to_message?: { message_id: number };
   text?: string;
 };

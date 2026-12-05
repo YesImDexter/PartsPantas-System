@@ -14,7 +14,12 @@ export type TemplateKey =
   | "shop_joined"
   | "invalid_join"
   | "not_partner"
-  | "unmatched_reply";
+  | "unmatched_reply"
+  | "owner_connected"
+  | "owner_quote"
+  | "owner_reply"
+  | "owner_no_stock"
+  | "owner_order";
 
 export type TemplateDef = {
   key: TemplateKey;
@@ -35,6 +40,9 @@ export const PLACEHOLDER_HELP: Record<string, string> = {
   pickup: "Pickup date and/or time, e.g. Sun, 6 Dec 2026 at 2:30 pm",
   pickup_date: "Pickup date only, e.g. Sun, 6 Dec 2026",
   pickup_time: "Pickup time only, e.g. 2:30 pm",
+  reply: "The shop's message, word for word",
+  link: "Link to the request in the app (needs APP_URL)",
+  owner: "Owner's Telegram name",
 };
 
 export const TEMPLATE_DEFS: TemplateDef[] = [
@@ -94,6 +102,41 @@ export const TEMPLATE_DEFS: TemplateDef[] = [
     placeholders: ["shop"],
     body: "Noted, terima kasih. But I could not match this to an open request — please use Reply on the request message, or wait for a new request.",
   },
+  {
+    key: "owner_connected",
+    label: "Owner: connected",
+    description: "Sent to the owner when they open the owner link and press Start.",
+    placeholders: ["owner"],
+    body: "Hi {owner}! You'll now get PartsPantas alerts here when shops reply and when orders are confirmed.",
+  },
+  {
+    key: "owner_quote",
+    label: "Owner: shop sent a price",
+    description: "Alert to the owner when a shop's reply contains a price.",
+    placeholders: ["shop", "car", "model", "year", "part", "price", "reply", "link"],
+    body: "💰 {shop} quoted {price}\n{car} {model} {year}, {part}\n\"{reply}\"[[\n{link}]]",
+  },
+  {
+    key: "owner_reply",
+    label: "Owner: shop replied",
+    description: "Alert to the owner when a shop replies without a price (a chat message).",
+    placeholders: ["shop", "car", "model", "year", "part", "reply", "link"],
+    body: "💬 {shop} replied about {car} {model} {year}, {part}:\n\"{reply}\"[[\n{link}]]",
+  },
+  {
+    key: "owner_no_stock",
+    label: "Owner: shop has no stock",
+    description: "Alert to the owner when a shop presses the no stock button.",
+    placeholders: ["shop", "car", "model", "year", "part", "link"],
+    body: "❌ {shop} has no stock for {car} {model} {year}, {part}.[[\n{link}]]",
+  },
+  {
+    key: "owner_order",
+    label: "Owner: order confirmed",
+    description: "Alert to the owner when an order is placed with a shop.",
+    placeholders: ["shop", "car", "model", "year", "part", "price", "pickup", "pickup_date", "pickup_time", "link"],
+    body: "✅ Order confirmed with {shop}: {car} {model} {year}, {part} at {price}.[[\nPickup: {pickup}]][[\n{link}]]",
+  },
 ];
 
 export const SAMPLE_VALUES: Record<string, string> = {
@@ -107,6 +150,9 @@ export const SAMPLE_VALUES: Record<string, string> = {
   pickup: "Sun, 6 Dec 2026 at 2:30 pm",
   pickup_date: "Sun, 6 Dec 2026",
   pickup_time: "2:30 pm",
+  reply: "Ada boss, RM180 ori. Boleh ambil esok.",
+  link: "https://your-app.vercel.app/requests/12",
+  owner: "Pak Ali",
 };
 
 export function templateDef(key: TemplateKey): TemplateDef {
