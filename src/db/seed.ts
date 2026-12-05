@@ -1,7 +1,5 @@
 import { eq, sql } from "drizzle-orm";
 import crypto from "node:crypto";
-import fs from "node:fs";
-import path from "node:path";
 import { db, schema } from "./index";
 
 type SeedShop = {
@@ -11,21 +9,13 @@ type SeedShop = {
   categories: string[];
 };
 
-const DEFAULT_SHOPS: SeedShop[] = [
-  { name: "Kedai Spare Part Abu", phone: null, categories: ["Engine parts", "Brakes and suspension"] },
-  { name: "Auto Bahagian Sentosa", phone: null, categories: ["Electrical", "Body and accessories"] },
-  { name: "Pantas Parts Enterprise", phone: null, categories: ["Engine parts", "Paint", "Body and accessories"] },
-  { name: "Bengkel Parts Jaya", phone: null, categories: ["Electrical", "Brakes and suspension"] },
+// Sample shops: friends who help test the Telegram flow.
+const SAMPLE_SHOPS: SeedShop[] = [
+  { name: "Kedai Spare Part Abu", contact: "Naim", phone: "011-2606 1103", categories: ["Engine parts", "Brakes and suspension"] },
+  { name: "Auto Bahagian Sentosa", contact: "Dexter", phone: "012-885 0435", categories: ["Electrical", "Body and accessories"] },
+  { name: "Pantas Parts Enterprise", contact: "Casey", phone: "012-620 2606", categories: ["Engine parts", "Paint", "Body and accessories"] },
+  { name: "Bengkel Parts Jaya", contact: "Dylan", phone: "017-816 9734", categories: ["Electrical", "Brakes and suspension"] },
 ];
-
-// seed.local.json (project root, gitignored) keeps real phone numbers out
-// of the repo. Same shape as seed.local.example.json.
-function loadSeedShops(): SeedShop[] {
-  const file = path.join(process.cwd(), "seed.local.json");
-  if (!fs.existsSync(file)) return DEFAULT_SHOPS;
-  const data = JSON.parse(fs.readFileSync(file, "utf8")) as { shops?: SeedShop[] };
-  return data.shops?.length ? data.shops : DEFAULT_SHOPS;
-}
 
 const YEAR_FROM = 2005;
 const YEAR_TO = 2026;
@@ -111,11 +101,10 @@ export async function seed() {
     }
   }
 
-  // Sample shops: from seed.local.json when present (gitignored, for real
-  // contact numbers), else the placeholder list below. A shop already in the
-  // database under its plain name (or with a different contact) is updated
-  // in place, so its Telegram connection and history are kept.
-  for (const shop of loadSeedShops()) {
+  // Sample shops. A shop already in the database under its plain name (or
+  // with a different contact) is updated in place, so its Telegram
+  // connection and history are kept.
+  for (const shop of SAMPLE_SHOPS) {
     const name = shop.contact ? `${shop.name} (${shop.contact})` : shop.name;
     const all = await db.select().from(schema.shops);
     const existing =
