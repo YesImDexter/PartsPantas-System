@@ -1,3 +1,4 @@
+import "./load-env";
 import { setWebhook } from "../src/lib/telegram";
 
 // Registers the public webhook with Telegram. Run after deploy with
