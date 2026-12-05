@@ -16,6 +16,10 @@ export const metadata: Metadata = {
   title: "PartsPantas",
   description: "Spare-part prices from many shops, in one tap.",
   manifest: "/manifest.webmanifest",
+  icons: {
+    icon: [{ url: "/icon.png", type: "image/png" }],
+    apple: "/apple-icon.png",
+  },
   appleWebApp: {
     capable: true,
     title: "PartsPantas",
@@ -24,7 +28,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#2563eb",
+  themeColor: "#08254F",
   width: "device-width",
   initialScale: 1,
 };

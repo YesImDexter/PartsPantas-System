@@ -73,8 +73,8 @@ export default function Sidebar() {
 
   return (
     <aside className="sticky top-0 flex h-dvh w-60 shrink-0 flex-col border-r border-slate-200 bg-white">
-      <div className="px-4 py-5">
-        <Link href="/">
+      <div className="flex justify-center px-4 py-5">
+        <Link href="/" aria-label="PartsPantas home">
           <Logo />
         </Link>
       </div>

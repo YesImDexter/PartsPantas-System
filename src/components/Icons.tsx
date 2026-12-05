@@ -97,17 +97,7 @@ export const MessageIcon = (p: IconProps) => (
 
 export function Logo() {
   return (
-    <span className="flex items-center gap-2.5">
-      <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-600 text-white shadow-sm">
-        <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden="true">
-          {/* gear with a lightning bolt: parts, fast */}
-          <path d="M10.3 2h3.4l.5 2.6a7.6 7.6 0 0 1 1.9 1.1l2.5-.9 1.7 2.9-2 1.8a7.7 7.7 0 0 1 0 2.2l2 1.8-1.7 2.9-2.5-.9a7.6 7.6 0 0 1-1.9 1.1l-.5 2.6h-3.4l-.5-2.6a7.6 7.6 0 0 1-1.9-1.1l-2.5.9-1.7-2.9 2-1.8a7.7 7.7 0 0 1 0-2.2l-2-1.8 1.7-2.9 2.5.9a7.6 7.6 0 0 1 1.9-1.1Z" opacity=".35" />
-          <path d="M13 6.5 8.5 13H12l-1 4.5 4.5-6.5H12Z" />
-        </svg>
-      </span>
-      <span className="text-lg font-bold tracking-tight text-slate-900">
-        Parts<span className="text-blue-600">Pantas</span>
-      </span>
-    </span>
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src="/logo.png" alt="PartsPantas" width={1196} height={967} className="h-16 w-auto" />
   );
 }
