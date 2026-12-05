@@ -180,13 +180,25 @@ export default function CrudTable<Row extends { id: number }>(props: Props<Row>)
               </tr>
             )}
             {filtered.map((row) => (
-              <tr key={row.id} className="hover:bg-slate-50">
+              <tr
+                key={row.id}
+                tabIndex={0}
+                title={`Edit ${noun.toLowerCase()}`}
+                onClick={() => openEdit(row)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && e.target === e.currentTarget) openEdit(row);
+                }}
+                className="cursor-pointer hover:bg-blue-50/60 focus:bg-blue-50/60 focus:outline-none"
+              >
                 {columns.map((c) => (
                   <td key={c.label} className={`px-4 py-3 ${c.className ?? ""}`}>
                     {c.render(row)}
                   </td>
                 ))}
-                <td className="whitespace-nowrap px-4 py-3 text-right">
+                <td
+                  className="whitespace-nowrap px-4 py-3 text-right"
+                  onClick={(e) => e.stopPropagation()}
+                >
                   <div className="flex justify-end gap-1">
                     {props.rowActions?.(row)}
                     <button

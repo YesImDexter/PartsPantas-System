@@ -1,8 +1,8 @@
-import Link from "next/link";
 import { db, schema } from "@/db";
 import { desc } from "drizzle-orm";
 import { formatPrice } from "@/lib/price";
 import Nav from "@/components/Nav";
+import ClickableRow from "@/components/ClickableRow";
 import NewRequestButton from "@/components/NewRequestButton";
 import { getNewRequestData } from "@/lib/newRequestData";
 
@@ -48,9 +48,6 @@ export default async function Home() {
                 <th className="px-4 py-3">Pending</th>
                 <th className="px-4 py-3">Status</th>
                 <th className="px-4 py-3">Created</th>
-                <th className="px-4 py-3 text-right">
-                  <span className="sr-only">Actions</span>
-                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -72,7 +69,11 @@ export default async function Home() {
                 const href = `/requests/${request.id}`;
 
                 return (
-                  <tr key={request.id} className="hover:bg-slate-50">
+                  <ClickableRow
+                    key={request.id}
+                    href={href}
+                    label={`Open request ${request.id}`}
+                  >
                     <td className="px-4 py-3 text-slate-400">{request.id}</td>
                     <td className="px-4 py-3 font-medium text-slate-900">
                       {request.partText ??
@@ -105,15 +106,7 @@ export default async function Home() {
                     <td className="px-4 py-3 text-slate-500">
                       {request.createdAt?.toLocaleDateString("en-MY")}
                     </td>
-                    <td className="px-4 py-3 text-right">
-                      <Link
-                        href={href}
-                        className="inline-block rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:border-blue-500 hover:bg-blue-50 hover:text-blue-700"
-                      >
-                        View
-                      </Link>
-                    </td>
-                  </tr>
+                  </ClickableRow>
                 );
               })}
             </tbody>

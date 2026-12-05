@@ -17,7 +17,11 @@ export default function CarsClient({ rows }: { rows: Row[] }) {
         {
           label: "Models",
           render: (r) => (
-            <Link href={`/models?make=${r.id}`} className="text-blue-600 hover:underline">
+            <Link
+              href={`/models?make=${r.id}`}
+              onClick={(e) => e.stopPropagation()}
+              className="text-blue-600 hover:underline"
+            >
               {r.modelCount} model{r.modelCount === 1 ? "" : "s"}
             </Link>
           ),
