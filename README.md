@@ -74,17 +74,69 @@ share the `.next` build folder and can hang each other.
 
 Generate random secrets with `openssl rand -hex 32`.
 
-## Telegram setup
+## Telegram bot setup
 
-1. Message **@BotFather** in Telegram → `/newbot` → follow the prompts (e.g.
-   `PartsPantasBot`). Copy the token into `TELEGRAM_BOT_TOKEN` and the
-   username (without @) into `TELEGRAM_BOT_USERNAME`.
-2. After deploying, register the webhook from the **Telegram config** page
-   (needs an https `APP_URL`), or from the terminal:
+### 1. Create the bot
 
-   ```bash
-   APP_URL=https://your-app.vercel.app npm run set-webhook
-   ```
+In Telegram, message **@BotFather**, send `/newbot` and follow the prompts
+(for example `PartsPantasBot`). BotFather replies with a token.
+
+### 2. Fill in `.env`
+
+```bash
+TELEGRAM_BOT_TOKEN=123456:ABC-your-token-from-botfather
+TELEGRAM_BOT_USERNAME=PartsPantasBot        # without the @
+TELEGRAM_WEBHOOK_SECRET=paste-a-random-string
+APP_URL=https://your-public-address         # no trailing slash
+```
+
+Make the webhook secret with `openssl rand -hex 24`. Restart `npm run dev`
+after changing `.env`.
+
+### 3. Give Telegram a public https address
+
+Telegram can't reach `localhost`, so `APP_URL` must be a public https
+address.
+
+**Testing on your laptop (ngrok).** In a new Terminal tab or window,
+separate from the one running `npm run dev`:
+
+```bash
+brew install ngrok
+```
+
+Sign up free at [ngrok.com](https://ngrok.com), copy your authtoken from the
+dashboard, then:
+
+```bash
+ngrok config add-authtoken YOUR_NGROK_TOKEN
+ngrok http 3000
+```
+
+Use the port your dev server runs on. Leave that window open, copy the
+`https://….ngrok-free.app` address next to **Forwarding** into `APP_URL`,
+and restart `npm run dev`. Closing the window stops the tunnel.
+
+The free ngrok address changes every time you restart ngrok. When it does,
+update `APP_URL`, restart `npm run dev` and set the webhook again (step 4).
+
+**Live site.** Use your Vercel address as `APP_URL`, for example
+`https://your-app.vercel.app`.
+
+### 4. Set the webhook
+
+Open **Telegram config** at the bottom of the sidebar and press
+**Set webhook**. The webhook status should read **Set to this app** with no
+last error. (From the terminal instead: `npm run set-webhook`.)
+
+### 5. Test it end to end
+
+1. On **Shops**, click **Join link** on a shop and open the link or scan the
+   QR code with your phone. Press **Start** in Telegram; the shop now shows
+   as **Connected**.
+2. Create a **New request** for a category that shop sells and send it.
+3. Reply to the bot's message from your phone with a price, e.g. `RM180 ori`.
+4. Open the request in the app; the quote appears in the comparison table.
 
 ## How a shop joins
 
