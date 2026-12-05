@@ -88,6 +88,13 @@ export const DatabaseIcon = (p: IconProps) => (
   </Svg>
 );
 
+export const MessageIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 4v-4h0A1.5 1.5 0 0 1 4 14.5Z" />
+    <path d="M8 8.5h8M8 11.5h5" />
+  </Svg>
+);
+
 export function Logo() {
   return (
     <span className="flex items-center gap-2.5">

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Nav from "@/components/Nav";
 import { formatPrice } from "@/lib/price";
-import { formatPickupDate, formatPickupTime } from "@/lib/templates";
+import { formatPickup } from "@/lib/templates";
 
 type RequestData = {
   id: number;
@@ -229,9 +229,7 @@ export default function RequestDetailClient({
           )}
           {ordered && (request.pickupDate || request.pickupTime) && (
             <span className="rounded-full bg-slate-100 px-2.5 py-1 text-sm font-medium text-slate-700">
-              Pickup {formatPickupDate(request.pickupDate)}
-              {request.pickupDate && request.pickupTime ? " at " : ""}
-              {formatPickupTime(request.pickupTime)}
+              Pickup {formatPickup(request.pickupDate, request.pickupTime)}
             </span>
           )}
         </div>

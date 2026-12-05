@@ -6,6 +6,7 @@ import {
   CarIcon,
   CategoryIcon,
   DatabaseIcon,
+  MessageIcon,
   DashboardIcon,
   Logo,
   ModelIcon,
@@ -39,6 +40,7 @@ const sections: { label: string; links: NavLink[] }[] = [
 
 const settingsLinks: NavLink[] = [
   { href: "/database", label: "Database config", Icon: DatabaseIcon },
+  { href: "/templates", label: "Message templates", Icon: MessageIcon },
   { href: "/telegram", label: "Telegram config", Icon: TelegramIcon },
 ];
 

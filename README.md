@@ -74,6 +74,7 @@ share the `.next` build folder and can hang each other.
 | `/shops` | Shops table: add, edit, delete, Telegram join link and QR code |
 | `/cars`, `/models`, `/parts`, `/categories` | One table each, with add, edit and delete in a dialog |
 | `/database` | Database config: local file or Turso, rows per table, **Clean seed** |
+| `/templates` | Message templates: edit every bot message, with placeholders and a live preview |
 | `/telegram` | Telegram config: bot status, webhook status and set/reset, which env vars are set |
 
 ## Environment variables
@@ -173,8 +174,27 @@ Until then the shop is "Not connected" and cannot be sent requests.
    "No stock" shops are listed separately.
 4. **Chat** — each shop has a chat thread on the request page; messages
    relay both ways (the page polls every 5 seconds).
-5. **Order** — confirm on a quote and the shop receives the order
-   confirmation; the request is marked ordered.
+5. **Order** — confirm on a quote, optionally with a pickup date and time,
+   and the shop receives the order confirmation (with the pickup when set);
+   the request is marked ordered. On the request page, shops that haven't
+   replied yet are highlighted in amber.
+
+## Message templates
+
+Everything the bot says is editable on **Message templates** in the sidebar
+(price request, no stock button and reply, order confirmation, join
+messages). Changes apply to the next message sent; **Reset to default**
+restores the original wording.
+
+- `{car}`, `{model}`, `{year}`, `{part}`, `{note}`, `{shop}`, `{price}`,
+  `{pickup}`, `{pickup_date}`, `{pickup_time}` are filled in when the
+  message is sent. Click a chip to insert one.
+- Text inside `[[ ... ]]` is only sent when every placeholder in it has a
+  value. The default order message uses `[[\nPickup: {pickup}]]`, so the
+  pickup line disappears when no pickup was chosen.
+
+Saved templates live in the `message_templates` table; **Clean seed** keeps
+them.
 
 ## Live site (Turso + Vercel)
 

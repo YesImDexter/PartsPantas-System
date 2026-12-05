@@ -4,7 +4,7 @@ import { and, eq, ne } from "drizzle-orm";
 import { sendMessage } from "@/lib/telegram";
 import { formatPrice } from "@/lib/price";
 import { renderMessage } from "@/lib/templateStore";
-import { formatPickupDate, formatPickupTime } from "@/lib/templates";
+import { formatPickup, formatPickupDate, formatPickupTime } from "@/lib/templates";
 
 export const dynamic = "force-dynamic";
 
@@ -86,6 +86,7 @@ export async function POST(request: NextRequest, { params }: Params) {
     part: partName.toLowerCase(),
     price: formatPrice(quote.priceSen),
     shop: shop?.name,
+    pickup: formatPickup(pickupDate, pickupTime),
     pickup_date: formatPickupDate(pickupDate),
     pickup_time: formatPickupTime(pickupTime),
   });

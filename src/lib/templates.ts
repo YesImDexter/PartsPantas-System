@@ -32,8 +32,9 @@ export const PLACEHOLDER_HELP: Record<string, string> = {
   note: "Note added to the request",
   shop: "Shop name",
   price: "Chosen price, e.g. RM180.00",
-  pickup_date: "Pickup date, e.g. Sat, 6 Dec 2026",
-  pickup_time: "Pickup time, e.g. 2:30 pm",
+  pickup: "Pickup date and/or time, e.g. Sun, 6 Dec 2026 at 2:30 pm",
+  pickup_date: "Pickup date only, e.g. Sun, 6 Dec 2026",
+  pickup_time: "Pickup time only, e.g. 2:30 pm",
 };
 
 export const TEMPLATE_DEFS: TemplateDef[] = [
@@ -62,8 +63,8 @@ export const TEMPLATE_DEFS: TemplateDef[] = [
     key: "order_confirm",
     label: "Order confirmation",
     description: "Sent to the chosen shop when you place the order.",
-    placeholders: ["car", "model", "year", "part", "price", "shop", "pickup_date", "pickup_time"],
-    body: "Order confirmed: {car} {model} {year}, {part} at {price}.[[\nPickup: {pickup_date}]][[ at {pickup_time}]]\nTerima kasih!",
+    placeholders: ["car", "model", "year", "part", "price", "shop", "pickup", "pickup_date", "pickup_time"],
+    body: "Order confirmed: {car} {model} {year}, {part} at {price}.[[\nPickup: {pickup}]]\nTerima kasih!",
   },
   {
     key: "shop_joined",
@@ -103,7 +104,8 @@ export const SAMPLE_VALUES: Record<string, string> = {
   note: "Need original (ori) only",
   shop: "Kedai Spare Part Abu",
   price: "RM180.00",
-  pickup_date: "Sat, 6 Dec 2026",
+  pickup: "Sun, 6 Dec 2026 at 2:30 pm",
+  pickup_date: "Sun, 6 Dec 2026",
   pickup_time: "2:30 pm",
 };
 
@@ -151,4 +153,9 @@ export function formatPickupTime(time: string | null | undefined) {
   if (!Number.isInteger(h) || !Number.isInteger(m)) return time;
   const suffix = h >= 12 ? "pm" : "am";
   return `${((h + 11) % 12) + 1}:${String(m).padStart(2, "0")} ${suffix}`;
+}
+
+// Both, either, or "" when no pickup was chosen.
+export function formatPickup(date: string | null | undefined, time: string | null | undefined) {
+  return [formatPickupDate(date), formatPickupTime(time)].filter(Boolean).join(" at ");
 }
