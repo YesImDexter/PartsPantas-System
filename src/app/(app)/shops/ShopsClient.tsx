@@ -95,14 +95,18 @@ export default function ShopsClient({
           },
           {
             label: "Status",
-            render: (s) =>
-              s.active ? (
-                <span className="text-slate-700">Active</span>
-              ) : (
-                <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-500">
-                  Inactive
-                </span>
-              ),
+            render: (s) => (
+              <span
+                className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                  s.active ? "bg-green-50 text-green-700" : "bg-slate-100 text-slate-500"
+                }`}
+              >
+                <span
+                  className={`h-1.5 w-1.5 rounded-full ${s.active ? "bg-green-500" : "bg-slate-400"}`}
+                />
+                {s.active ? "Active" : "Inactive"}
+              </span>
+            ),
           },
         ]}
         fields={[
