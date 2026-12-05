@@ -13,40 +13,84 @@ comparison table, and one tap places the order.
   same code, switched by `DATABASE_URL`
 - **Telegram Bot API** called with plain `fetch` (no bot framework)
 
-## Local development
+## Initial setup
 
-Uses a local SQLite file at `data/app.db`, no account needed.
+The Telegram bot already exists. Ask Sabrina for the `.env` file; it has the
+bot token, password and secrets.
 
-1. Install and create your env file:
+1. Clone and install:
 
    ```bash
+   git clone https://github.com/YesImDexter/PartsPantas-System.git
+   cd PartsPantas-System
    npm install
-   cp .env.example .env
    ```
 
-2. In `.env`, fill in `APP_PASSWORD` and `SESSION_SECRET` (and the Telegram
-   values if you want the bot). **Leave `DATABASE_URL` and
-   `DATABASE_AUTH_TOKEN` empty** so the app uses the local file.
-3. Create the data folder and the tables:
+2. Put the `.env` file from Sabrina in the project root (next to
+   `package.json`). For working locally, leave `DATABASE_URL` and
+   `DATABASE_AUTH_TOKEN` empty so you get your own local database.
+3. Create the database and add the sample data:
 
    ```bash
    mkdir -p data
    npm run db:migrate
-   ```
-
-4. Add the sample cars, parts and shops (safe to re-run; it updates sample
-   shops in place and keeps their Telegram connection):
-
-   ```bash
    npm run seed
    ```
 
-5. Start the app and open http://localhost:3000, then log in with your
-   `APP_PASSWORD`:
+4. Start the app:
 
    ```bash
    npm run dev
    ```
+
+   Open http://localhost:3000 and log in with `APP_PASSWORD` from `.env`.
+   The app works now; the next steps are only needed to send and receive
+   Telegram messages.
+
+5. **Connect the bot to your laptop with ngrok.** Telegram can't reach
+   `localhost`, so it needs a public https address. In a new Terminal tab,
+   separate from the one running `npm run dev`:
+
+   ```bash
+   brew install ngrok
+   ```
+
+   Sign up free at [ngrok.com](https://ngrok.com), copy your authtoken from
+   the dashboard, then:
+
+   ```bash
+   ngrok config add-authtoken YOUR_NGROK_TOKEN
+   ngrok http 3000
+   ```
+
+   Use the port your dev server runs on. Leave that window open.
+6. Copy the `https://….ngrok-free.app` address next to **Forwarding** into
+   `APP_URL` in `.env` (no trailing slash), then stop and restart
+   `npm run dev`.
+7. In the app, open **Telegram config** at the bottom of the sidebar and
+   press **Set webhook**. The webhook status should read **Set to this app**
+   with no last error.
+
+**Things to know about the webhook**
+
+- The free ngrok address changes every time you restart ngrok. When it
+  does, update `APP_URL`, restart `npm run dev` and press **Set webhook**
+  again.
+- Everyone shares one bot, and a bot has only one webhook. Pressing
+  **Set webhook** points the bot at **your** laptop, so the others stop
+  receiving messages until they set it back. Agree who is testing.
+- Shops connect per database. With your own local database, a shop must
+  open its **Join link** (on **Shops**) and press **Start** again before it
+  can get requests from your copy.
+
+### Test it end to end
+
+1. On **Shops**, click **Join link** on a shop and open the link or scan the
+   QR code with your phone. Press **Start** in Telegram; the shop now shows
+   as **Connected**.
+2. Create a **New request** for a category that shop sells and send it.
+3. Reply to the bot's message from your phone with a price, e.g. `RM180 ori`.
+4. Open the request in the app; the quote appears in the comparison table.
 
 ### Start over with clean sample data
 
@@ -80,81 +124,18 @@ share the `.next` build folder and can hang each other.
 
 ## Environment variables
 
+All of these come in the shared `.env`; you normally only change `APP_URL`.
+
 | Variable | What it is |
 |---|---|
-| `TELEGRAM_BOT_TOKEN` | token from @BotFather |
+| `TELEGRAM_BOT_TOKEN` | the bot token |
 | `TELEGRAM_BOT_USERNAME` | bot username without @ (builds join links) |
 | `TELEGRAM_WEBHOOK_SECRET` | random string; Telegram echoes it in the `X-Telegram-Bot-Api-Secret-Token` header |
 | `APP_PASSWORD` | the login password |
 | `SESSION_SECRET` | random string; signs the session cookie |
-| `APP_URL` | public base URL, e.g. `https://xxx.vercel.app` |
+| `APP_URL` | public base URL: your ngrok address locally, the Vercel address live |
 | `DATABASE_URL` / `DATABASE_AUTH_TOKEN` | Turso only; empty locally |
 
-Generate random secrets with `openssl rand -hex 32`.
-
-## Telegram bot setup
-
-### 1. Create the bot
-
-In Telegram, message **@BotFather**, send `/newbot` and follow the prompts
-(for example `PartsPantasBot`). BotFather replies with a token.
-
-### 2. Fill in `.env`
-
-```bash
-TELEGRAM_BOT_TOKEN=123456:ABC-your-token-from-botfather
-TELEGRAM_BOT_USERNAME=PartsPantasBot        # without the @
-TELEGRAM_WEBHOOK_SECRET=paste-a-random-string
-APP_URL=https://your-public-address         # no trailing slash
-```
-
-Make the webhook secret with `openssl rand -hex 24`. Restart `npm run dev`
-after changing `.env`.
-
-### 3. Give Telegram a public https address
-
-Telegram can't reach `localhost`, so `APP_URL` must be a public https
-address.
-
-**Testing on your laptop (ngrok).** In a new Terminal tab or window,
-separate from the one running `npm run dev`:
-
-```bash
-brew install ngrok
-```
-
-Sign up free at [ngrok.com](https://ngrok.com), copy your authtoken from the
-dashboard, then:
-
-```bash
-ngrok config add-authtoken YOUR_NGROK_TOKEN
-ngrok http 3000
-```
-
-Use the port your dev server runs on. Leave that window open, copy the
-`https://….ngrok-free.app` address next to **Forwarding** into `APP_URL`,
-and restart `npm run dev`. Closing the window stops the tunnel.
-
-The free ngrok address changes every time you restart ngrok. When it does,
-update `APP_URL`, restart `npm run dev` and set the webhook again (step 4).
-
-**Live site.** Use your Vercel address as `APP_URL`, for example
-`https://your-app.vercel.app`.
-
-### 4. Set the webhook
-
-Open **Telegram config** at the bottom of the sidebar and press
-**Set webhook**. The webhook status should read **Set to this app** with no
-last error. (From the terminal instead: `npm run set-webhook`.)
-
-### 5. Test it end to end
-
-1. On **Shops**, click **Join link** on a shop and open the link or scan the
-   QR code with your phone. Press **Start** in Telegram; the shop now shows
-   as **Connected**.
-2. Create a **New request** for a category that shop sells and send it.
-3. Reply to the bot's message from your phone with a price, e.g. `RM180 ori`.
-4. Open the request in the app; the quote appears in the comparison table.
 
 ## How a shop joins
 
