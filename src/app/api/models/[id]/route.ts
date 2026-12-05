@@ -18,12 +18,12 @@ export async function PATCH(request: NextRequest, { params }: IdParams) {
     updates.name = name;
   }
   if (body.makeId !== undefined) {
-    if (!Number.isInteger(body.makeId)) return fail("Invalid car");
+    if (!Number.isInteger(body.makeId)) return fail("Invalid manufacturer");
     const [make] = await db
       .select()
       .from(schema.carMakes)
       .where(eq(schema.carMakes.id, body.makeId));
-    if (!make) return fail("Car not found", 404);
+    if (!make) return fail("Manufacturer not found", 404);
     updates.makeId = body.makeId;
   }
   if (body.yearFrom !== undefined) {

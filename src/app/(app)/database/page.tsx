@@ -12,7 +12,7 @@ const tables = [
   { label: "Messages", table: schema.messages },
   { label: "Shops", table: schema.shops },
   { label: "Shop categories", table: schema.shopCategories },
-  { label: "Cars", table: schema.carMakes },
+  { label: "Manufacturers", table: schema.carMakes },
   { label: "Models", table: schema.carModels },
   { label: "Parts", table: schema.parts },
   { label: "Categories", table: schema.categories },

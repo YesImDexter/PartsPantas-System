@@ -3,7 +3,7 @@ import { db, schema } from "@/db";
 import { parsePartDetails, type PartDetailsInput } from "@/lib/partDetails";
 import { eq } from "drizzle-orm";
 
-// Cars, models and parts for the request form dropdowns, plus the add forms
+// Manufacturers, models and parts for the request form dropdowns, plus the add forms
 // on the /cars, /models and /parts pages.
 export async function GET() {
   const [makes, models, parts] = await Promise.all([
@@ -57,7 +57,7 @@ export async function POST(request: NextRequest) {
         .from(schema.carMakes)
         .where(eq(schema.carMakes.id, body.makeId!));
       if (!make) {
-        return NextResponse.json({ error: "Make not found" }, { status: 404 });
+        return NextResponse.json({ error: "Manufacturer not found" }, { status: 404 });
       }
       const [row] = await db
         .insert(schema.carModels)

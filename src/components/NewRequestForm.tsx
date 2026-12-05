@@ -160,7 +160,7 @@ export default function NewRequestForm({
       <div className="grid grid-cols-3 gap-4">
         <div>
           <label htmlFor="make" className={labelClass}>
-            Car make
+            Manufacturer
           </label>
           <select
             id="make"
@@ -168,7 +168,7 @@ export default function NewRequestForm({
             onChange={(e) => changeMake(e.target.value)}
             className={inputClass}
           >
-            <option value="">Choose make…</option>
+            <option value="">Choose manufacturer…</option>
             {makes.map((m) => (
               <option key={m.id} value={m.id}>
                 {m.name}
@@ -189,7 +189,7 @@ export default function NewRequestForm({
             className={`${inputClass} disabled:bg-slate-50`}
           >
             <option value="">
-              {makeId === "" ? "Choose a make first…" : "Choose model…"}
+              {makeId === "" ? "Choose a manufacturer first…" : "Choose model…"}
             </option>
             {modelOptions.map((m) => (
               <option key={m.id} value={m.id}>

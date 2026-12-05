@@ -31,7 +31,7 @@ export type TemplateDef = {
 };
 
 export const PLACEHOLDER_HELP: Record<string, string> = {
-  car: "Car make, e.g. Perodua",
+  car: "Manufacturer, e.g. Perodua",
   model: "Model, e.g. Myvi",
   year: "Year, e.g. 2018",
   part: "Part name, e.g. brake pads",

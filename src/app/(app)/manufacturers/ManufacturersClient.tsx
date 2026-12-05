@@ -5,15 +5,15 @@ import CrudTable from "@/components/CrudTable";
 
 type Row = { id: number; name: string; modelCount: number };
 
-export default function CarsClient({ rows }: { rows: Row[] }) {
+export default function ManufacturersClient({ rows }: { rows: Row[] }) {
   return (
     <CrudTable<Row>
-      title="Cars"
-      subtitle="Car makes shown in the new request form."
-      noun="Car"
+      title="Manufacturers"
+      subtitle="Car manufacturers shown in the new request form."
+      noun="Manufacturer"
       rows={rows}
       columns={[
-        { label: "Make", render: (r) => <span className="font-medium text-slate-900">{r.name}</span> },
+        { label: "Manufacturer", render: (r) => <span className="font-medium text-slate-900">{r.name}</span> },
         {
           label: "Models",
           render: (r) => (
@@ -27,7 +27,7 @@ export default function CarsClient({ rows }: { rows: Row[] }) {
           ),
         },
       ]}
-      fields={[{ name: "name", label: "Make", placeholder: "e.g. Mazda", required: true }]}
+      fields={[{ name: "name", label: "Manufacturer", placeholder: "e.g. Mazda", required: true }]}
       emptyValues={{ name: "" }}
       toValues={(r) => ({ name: r.name })}
       searchText={(r) => r.name}

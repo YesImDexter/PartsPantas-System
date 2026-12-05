@@ -99,7 +99,7 @@ bot token, password and secrets.
 npm run db:reset
 ```
 
-This deletes **all** data (requests, quotes, messages, shops, cars, models,
+This deletes **all** data (requests, quotes, messages, shops, manufacturers, models,
 parts, categories), then runs the seed again. It asks you to type `RESET`
 first; add `-- --yes` to skip the question. The same action is the
 **Clean seed** button on the **Database config** page. Shops will need to
@@ -118,7 +118,7 @@ share the `.next` build folder and can hang each other.
 | `/` | Dashboard: recent requests; **New request** opens the request form in a dialog |
 | `/requests/[id]` | Quote comparison, chat with each shop, place the order |
 | `/shops` | Shops table: add, edit, delete, Telegram join link and QR code |
-| `/cars`, `/models`, `/parts`, `/categories` | One table each, with add, edit and delete in a dialog |
+| `/manufacturers`, `/models`, `/parts`, `/categories` | One table each, with add, edit and delete in a dialog |
 | `/database` | Database config: local file or Turso, rows per table, **Clean seed** |
 | `/templates` | Message templates: edit every bot message, with placeholders and a live preview |
 | `/telegram` | Telegram config: bot status, webhook status and set/reset, which env vars are set |
@@ -167,7 +167,7 @@ Until then the shop is "Not connected" and cannot be sent requests.
 
 ## The flow
 
-1. **New request** — pick make → model → year, category → part (or "Other"
+1. **New request** — pick manufacturer → model → year, category → part (or "Other"
    + free text), optional note. Shops tagged with the category are
    auto-ticked; untick any you don't want.
 2. **Send** — every ticked, connected shop gets a Telegram message asking

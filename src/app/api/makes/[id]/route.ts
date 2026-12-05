@@ -15,7 +15,7 @@ export async function PATCH(request: NextRequest, { params }: IdParams) {
     .set({ name })
     .where(eq(schema.carMakes.id, id))
     .returning();
-  if (!row) return fail("Car not found", 404);
+  if (!row) return fail("Manufacturer not found", 404);
   return NextResponse.json({ make: row });
 }
 
@@ -29,7 +29,7 @@ export async function DELETE(_request: NextRequest, { params }: IdParams) {
     .where(eq(schema.carModels.makeId, id));
   if (n > 0) {
     return fail(
-      `${n} model${n === 1 ? "" : "s"} still belong to this car. Delete or move them first.`,
+      `${n} model${n === 1 ? "" : "s"} still belong to this manufacturer. Delete or move them first.`,
       409
     );
   }
@@ -38,6 +38,6 @@ export async function DELETE(_request: NextRequest, { params }: IdParams) {
     .delete(schema.carMakes)
     .where(eq(schema.carMakes.id, id))
     .returning();
-  if (!row) return fail("Car not found", 404);
+  if (!row) return fail("Manufacturer not found", 404);
   return NextResponse.json({ ok: true });
 }

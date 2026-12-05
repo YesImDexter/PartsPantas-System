@@ -56,7 +56,7 @@ export async function POST(request: NextRequest) {
   const [model] = await db.select().from(schema.carModels).where(eq(schema.carModels.id, modelId!));
   const [category] = await db.select().from(schema.categories).where(eq(schema.categories.id, categoryId!));
   if (!make || !model || !category) {
-    return NextResponse.json({ error: "Unknown make, model or category" }, { status: 400 });
+    return NextResponse.json({ error: "Unknown manufacturer, model or category" }, { status: 400 });
   }
 
   // part: either a known part id or free text ("Other")

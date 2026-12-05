@@ -41,7 +41,7 @@ export async function seed() {
   const cats = await db.select().from(schema.categories);
   const catId = (name: string) => cats.find((c) => c.name === name)!.id;
 
-  // Car makes and models
+  // Manufacturers and their models
   const cars: Record<string, string[]> = {
     Perodua: ["Myvi", "Axia", "Bezza", "Alza", "Aruz"],
     Proton: ["Saga", "Persona", "Iriz", "X50", "X70"],

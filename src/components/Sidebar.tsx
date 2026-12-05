@@ -30,7 +30,7 @@ const sections: { label: string; links: NavLink[] }[] = [
     label: "Data",
     links: [
       { href: "/shops", label: "Shops", Icon: ShopIcon },
-      { href: "/cars", label: "Cars", Icon: CarIcon },
+      { href: "/manufacturers", label: "Manufacturers", Icon: CarIcon },
       { href: "/models", label: "Models", Icon: ModelIcon },
       { href: "/parts", label: "Parts", Icon: PartIcon },
       { href: "/categories", label: "Categories", Icon: CategoryIcon },

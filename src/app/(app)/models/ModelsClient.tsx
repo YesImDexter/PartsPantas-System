@@ -32,12 +32,12 @@ export default function ModelsClient({
       noun="Model"
       rows={shown}
       columns={[
-        { label: "Car", render: (r) => r.makeName },
+        { label: "Manufacturer", render: (r) => r.makeName },
         { label: "Model", render: (r) => <span className="font-medium text-slate-900">{r.name}</span> },
         { label: "Years", render: (r) => `${r.yearFrom} – ${r.yearTo}` },
       ]}
       fields={[
-        { name: "makeId", label: "Car", type: "select", options: makes, required: true },
+        { name: "makeId", label: "Manufacturer", type: "select", options: makes, required: true },
         { name: "name", label: "Model", placeholder: "e.g. CX-5", required: true },
         { name: "yearFrom", label: "From year", type: "number", required: true },
         { name: "yearTo", label: "To year", type: "number", required: true },
@@ -76,7 +76,7 @@ export default function ModelsClient({
           onChange={(e) => setMakeId(e.target.value ? Number(e.target.value) : null)}
           className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
         >
-          <option value="">All cars</option>
+          <option value="">All manufacturers</option>
           {makes.map((m) => (
             <option key={m.value} value={m.value}>
               {m.label}
