@@ -30,8 +30,13 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
-.env*
+# env files (secrets live only on the machine and the host)
+.env
+.env.local
+!.env.example
+
+# local sqlite database
+/data/
 
 # vercel
 .vercel
