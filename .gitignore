@@ -35,6 +35,9 @@ yarn-error.log*
 .env.local
 !.env.example
 
+# real seed contacts (see seed.local.example.json)
+/seed.local.json
+
 # local sqlite database
 /data/
 

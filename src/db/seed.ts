@@ -1,6 +1,31 @@
 import { eq, sql } from "drizzle-orm";
 import crypto from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
 import { db, schema } from "./index";
+
+type SeedShop = {
+  name: string;
+  contact?: string | null;
+  phone: string | null;
+  categories: string[];
+};
+
+const DEFAULT_SHOPS: SeedShop[] = [
+  { name: "Kedai Spare Part Abu", phone: null, categories: ["Engine parts", "Brakes and suspension"] },
+  { name: "Auto Bahagian Sentosa", phone: null, categories: ["Electrical", "Body and accessories"] },
+  { name: "Pantas Parts Enterprise", phone: null, categories: ["Engine parts", "Paint", "Body and accessories"] },
+  { name: "Bengkel Parts Jaya", phone: null, categories: ["Electrical", "Brakes and suspension"] },
+];
+
+// seed.local.json (project root, gitignored) keeps real phone numbers out
+// of the repo. Same shape as seed.local.example.json.
+function loadSeedShops(): SeedShop[] {
+  const file = path.join(process.cwd(), "seed.local.json");
+  if (!fs.existsSync(file)) return DEFAULT_SHOPS;
+  const data = JSON.parse(fs.readFileSync(file, "utf8")) as { shops?: SeedShop[] };
+  return data.shops?.length ? data.shops : DEFAULT_SHOPS;
+}
 
 const YEAR_FROM = 2005;
 const YEAR_TO = 2026;
@@ -86,22 +111,29 @@ export async function seed() {
     }
   }
 
-  // Sample shops
-  const sampleShops = [
-    { name: "Kedai Spare Part Abu", phone: "012-3456789", categories: ["Engine parts", "Brakes and suspension"] },
-    { name: "Auto Bahagian Sentosa", phone: "013-9876543", categories: ["Electrical", "Body and accessories"] },
-    { name: "Pantas Parts Enterprise", phone: null, categories: ["Engine parts", "Paint", "Body and accessories"] },
-  ];
-  for (const shop of sampleShops) {
-    const existing = await db
-      .select()
-      .from(schema.shops)
-      .where(eq(schema.shops.name, shop.name));
-    if (existing.length > 0) continue;
+  // Sample shops: from seed.local.json when present (gitignored, for real
+  // contact numbers), else the placeholder list below. A shop already in the
+  // database under its plain name (or with a different contact) is updated
+  // in place, so its Telegram connection and history are kept.
+  for (const shop of loadSeedShops()) {
+    const name = shop.contact ? `${shop.name} (${shop.contact})` : shop.name;
+    const all = await db.select().from(schema.shops);
+    const existing =
+      all.find((s) => s.name === name) ??
+      all.find((s) => s.name === shop.name || s.name.startsWith(`${shop.name} (`));
+    if (existing) {
+      if (existing.name !== name || existing.phone !== shop.phone) {
+        await db
+          .update(schema.shops)
+          .set({ name, phone: shop.phone })
+          .where(eq(schema.shops.id, existing.id));
+      }
+      continue;
+    }
     const [inserted] = await db
       .insert(schema.shops)
       .values({
-        name: shop.name,
+        name,
         phone: shop.phone,
         joinCode: crypto.randomBytes(6).toString("hex"),
         active: true,
@@ -114,7 +146,6 @@ export async function seed() {
       .values(ids.map((categoryId) => ({ shopId: inserted.id, categoryId })))
       .onConflictDoNothing();
   }
-
 }
 
 // Deletes every row in every table, children first so foreign keys hold,

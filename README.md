@@ -34,13 +34,18 @@ Uses a local SQLite file at `data/app.db`, no account needed.
    npm run db:migrate
    ```
 
-4. Add the sample cars, parts and shops (safe to re-run):
+4. Optional: to seed shops with real contacts, copy
+   `seed.local.example.json` to `seed.local.json` and fill in names and
+   numbers. That file is gitignored so phone numbers never reach the repo;
+   without it the shops are seeded with no phone.
+5. Add the sample cars, parts and shops (safe to re-run; it updates sample
+   shops in place and keeps their Telegram connection):
 
    ```bash
    npm run seed
    ```
 
-5. Start the app and open http://localhost:3000, then log in with your
+6. Start the app and open http://localhost:3000, then log in with your
    `APP_PASSWORD`:
 
    ```bash
