@@ -55,7 +55,7 @@ export default function OwnerAlerts(props: Props) {
   }
 
   return (
-    <section className="col-span-2 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+    <section className="md:col-span-2 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
       <h2 className="mb-1 text-sm font-semibold uppercase tracking-wide text-slate-500">
         Owner alerts
       </h2>
@@ -64,7 +64,7 @@ export default function OwnerAlerts(props: Props) {
         stock) and when an order is confirmed.
       </p>
 
-      <div className="grid grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         <div>
           {props.ownerName ? (
             <div className="flex items-center justify-between rounded-lg border border-green-200 bg-green-50 px-4 py-3">

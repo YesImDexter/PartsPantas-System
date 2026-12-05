@@ -21,20 +21,20 @@ export default function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-2 sm:p-4"
       onMouseDown={(e) => e.target === e.currentTarget && onClose()}
     >
       <div
-        className={`max-h-[90dvh] w-full overflow-y-auto rounded-xl bg-white p-6 shadow-xl ${
-          size === "lg" ? "max-w-3xl" : "max-w-lg"
+        className={`max-h-[90dvh] w-full overflow-y-auto rounded-xl bg-white p-4 shadow-xl sm:p-6 ${
+          size === "lg" ? "sm:max-w-3xl" : "sm:max-w-lg"
         }`}
       >
-        <div className="mb-4 flex items-center justify-between">
+        <div className="mb-4 flex items-center justify-between gap-2">
           <h2 className="text-lg font-semibold text-slate-900">{title}</h2>
           <button
             onClick={onClose}
             aria-label="Close"
-            className="rounded-md px-2 py-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-slate-600"
           >
             ✕
           </button>

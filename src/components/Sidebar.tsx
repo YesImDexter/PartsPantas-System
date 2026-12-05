@@ -52,13 +52,22 @@ function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(href + "/");
 }
 
-function NavItem({ link, pathname }: { link: NavLink; pathname: string }) {
+function NavItem({
+  link,
+  pathname,
+  onNavigate,
+}: {
+  link: NavLink;
+  pathname: string;
+  onNavigate?: () => void;
+}) {
   const active = isActive(pathname, link.href);
   const { Icon } = link;
   return (
     <Link
       href={link.href}
-      className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition ${
+      onClick={onNavigate}
+      className={`flex min-h-[44px] items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition ${
         active
           ? "bg-blue-50 text-blue-700"
           : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
@@ -70,7 +79,7 @@ function NavItem({ link, pathname }: { link: NavLink; pathname: string }) {
   );
 }
 
-export default function Sidebar() {
+export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
   const router = useRouter();
   const [loggingOut, setLoggingOut] = useState(false);
@@ -83,9 +92,9 @@ export default function Sidebar() {
   }
 
   return (
-    <aside className="sticky top-0 flex h-dvh w-60 shrink-0 flex-col border-r border-slate-200 bg-white">
+    <div className="flex h-full flex-col bg-white">
       <div className="flex justify-center px-4 py-5">
-        <Link href="/" aria-label="PartsPantas home">
+        <Link href="/" aria-label="PartsPantas home" onClick={onNavigate}>
           <Logo />
         </Link>
       </div>
@@ -98,7 +107,7 @@ export default function Sidebar() {
             <ul className="space-y-0.5">
               {section.links.map((link) => (
                 <li key={link.href}>
-                  <NavItem link={link} pathname={pathname} />
+                  <NavItem link={link} pathname={pathname} onNavigate={onNavigate} />
                 </li>
               ))}
             </ul>
@@ -110,19 +119,27 @@ export default function Sidebar() {
           Config
         </p>
         {settingsLinks.map((link) => (
-          <NavItem key={link.href} link={link} pathname={pathname} />
+          <NavItem key={link.href} link={link} pathname={pathname} onNavigate={onNavigate} />
         ))}
       </div>
-      <div className="border-t border-slate-200 p-3">
-        <button
-          onClick={logout}
-          disabled={loggingOut}
-          className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-red-50 hover:text-red-700 disabled:opacity-50"
-        >
-          <LogoutIcon className="h-5 w-5 shrink-0 text-slate-400" />
-          {loggingOut ? "Logging out…" : "Log out"}
-        </button>
-      </div>
+      <div className="border-t border-slate-200 p-3">
+        <button
+          onClick={logout}
+          disabled={loggingOut}
+          className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-red-50 hover:text-red-700 disabled:opacity-50"
+        >
+          <LogoutIcon className="h-5 w-5 shrink-0 text-slate-400" />
+          {loggingOut ? "Logging out…" : "Log out"}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export default function Sidebar() {
+  return (
+    <aside className="sticky top-0 flex h-dvh w-60 shrink-0 flex-col border-r border-slate-200 bg-white">
+      <SidebarContent />
     </aside>
   );
 }

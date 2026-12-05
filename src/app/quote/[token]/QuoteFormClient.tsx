@@ -96,15 +96,15 @@ export default function QuoteFormClient({
   }
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-lg flex-col justify-center px-6 py-10">
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+    <main className="mx-auto flex min-h-screen max-w-lg flex-col justify-center px-4 py-6 sm:px-6 sm:py-10">
+      <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
         <h1 className="text-lg font-bold text-slate-900">Price request</h1>
         <p className="mt-1 text-sm text-slate-500">
           Reply to this request with your stock and price.
         </p>
 
         <div className="mt-4 rounded-xl bg-slate-50 p-4">
-          <p className="font-semibold text-slate-900">{partName}</p>
+          <p className="break-words font-semibold text-slate-900">{partName}</p>
           <p className="mt-0.5 text-sm text-slate-600">
             {makeName} {modelName} {year}
           </p>
@@ -114,11 +114,11 @@ export default function QuoteFormClient({
         <form onSubmit={submit} className="mt-5 space-y-4">
           <div>
             <p className="mb-1.5 text-sm font-medium text-slate-700">Stock</p>
-            <div className="flex gap-2">
+            <div className="flex gap-3">
               <button
                 type="button"
                 onClick={() => setInStock(true)}
-                className={`flex-1 rounded-xl border py-3 text-sm font-semibold ${
+                className={`min-h-[48px] flex-1 rounded-xl border py-3 text-base font-semibold ${
                   inStock === true
                     ? "border-green-600 bg-green-600 text-white"
                     : "border-slate-300 bg-white text-slate-600"
@@ -129,7 +129,7 @@ export default function QuoteFormClient({
               <button
                 type="button"
                 onClick={() => setInStock(false)}
-                className={`flex-1 rounded-xl border py-3 text-sm font-semibold ${
+                className={`min-h-[48px] flex-1 rounded-xl border py-3 text-base font-semibold ${
                   inStock === false
                     ? "border-red-600 bg-red-600 text-white"
                     : "border-slate-300 bg-white text-slate-600"
@@ -196,13 +196,15 @@ export default function QuoteFormClient({
             <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600">{error}</p>
           )}
 
-          <button
-            type="submit"
-            disabled={submitting || inStock === null || priceInvalid}
-            className="w-full rounded-xl bg-blue-600 py-3 text-base font-semibold text-white transition hover:bg-blue-700 disabled:opacity-50"
-          >
-            {submitting ? "Sending…" : "Submit"}
-          </button>
+          <div className="sticky bottom-0 -mx-4 bg-white px-4 pb-1 pt-3 sm:static sm:mx-0 sm:bg-transparent sm:p-0">
+            <button
+              type="submit"
+              disabled={submitting || inStock === null || priceInvalid}
+              className="w-full rounded-xl bg-blue-600 py-4 text-base font-semibold text-white shadow-lg transition hover:bg-blue-700 disabled:opacity-50 sm:shadow-none"
+            >
+              {submitting ? "Sending…" : "Submit"}
+            </button>
+          </div>
         </form>
       </div>
     </main>

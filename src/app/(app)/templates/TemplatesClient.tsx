@@ -91,13 +91,13 @@ export default function TemplatesClient({ initial }: { initial: Item[] }) {
   const preview = renderTemplate(draft, previewValues);
 
   return (
-    <main className="mx-auto max-w-6xl px-8 py-8">
+    <main className="mx-auto max-w-6xl px-4 py-6 md:px-8 md:py-8">
       <Nav
         title="Message templates"
         subtitle="Edit what the Telegram bot says to shops. Changes apply to the next message sent."
       />
 
-      <div className="grid grid-cols-[16rem_1fr] gap-6">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-[16rem_1fr]">
         <ul className="space-y-1">
           {TEMPLATE_DEFS.map((d) => {
             const it = items.find((i) => i.key === d.key)!;

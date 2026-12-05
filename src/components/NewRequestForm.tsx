@@ -157,7 +157,7 @@ export default function NewRequestForm({
 
   return (
     <div>
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         <div>
           <label htmlFor="make" className={labelClass}>
             Manufacturer
@@ -221,7 +221,7 @@ export default function NewRequestForm({
           </select>
         </div>
 
-        <div className="col-span-3 grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 md:col-span-3 md:grid-cols-2">
         <div>
           <label htmlFor="category" className={labelClass}>
             Part category
@@ -268,7 +268,7 @@ export default function NewRequestForm({
         </div>
 
         {partId === "other" && (
-          <div className="col-span-3">
+          <div className="md:col-span-3">
             <label htmlFor="partText" className={labelClass}>
               Part name
             </label>
@@ -282,7 +282,7 @@ export default function NewRequestForm({
           </div>
         )}
 
-        <div className="col-span-3">
+        <div className="md:col-span-3">
           <label htmlFor="note" className={labelClass}>
             Note (optional)
           </label>
@@ -309,7 +309,7 @@ export default function NewRequestForm({
               No active shops. Add shops first on the Shops page.
             </p>
           )}
-          <div className="grid max-h-56 grid-cols-2 gap-2 overflow-y-auto">
+          <div className="grid max-h-56 grid-cols-2 gap-2 overflow-y-auto md:grid-cols-2">
             {shops.map((shop) => {
               const connected = shop.telegramChatId !== null;
               const inCategory = shop.categoryIds.includes(categoryId);

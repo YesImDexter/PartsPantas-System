@@ -1,5 +1,6 @@
 import { db, schema } from "@/db";
 import { desc } from "drizzle-orm";
+import Link from "next/link";
 import { formatPrice } from "@/lib/price";
 import { formatPickup } from "@/lib/templates";
 import Nav from "@/components/Nav";
@@ -101,22 +102,83 @@ export default async function Home() {
   };
 
   return (
-    <main className="mx-auto max-w-6xl px-8 py-8">
+    <main className="mx-auto max-w-6xl px-4 py-6 md:px-8 md:py-8">
       <Nav
         title="Dashboard"
         subtitle="Recent part requests and the quotes shops sent back."
         actions={<NewRequestButton data={formData} />}
       />
 
-      <DashboardCards s={stats} />
+      <DashboardCards s={stats} />
 
       {recentRequests.length === 0 ? (
         <p className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center text-slate-500">
           No requests yet. Create your first one to ask shops for prices.
         </p>
       ) : (
-        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-          <table className="w-full text-left text-sm">
+        <>
+          {/* phone: stacked cards */}
+          <div className="space-y-3 md:hidden">
+            {recentRequests.map((request) => {
+              const requestQuotes = quotes.filter(
+                (q) => q.requestId === request.id
+              );
+              const prices = requestQuotes
+                .map((q) => q.priceSen)
+                .filter((p): p is number => p !== null);
+              const cheapest = prices.length > 0 ? Math.min(...prices) : null;
+              const waiting = requestShops.filter(
+                (rs) =>
+                  rs.requestId === request.id &&
+                  rs.status !== "quoted" &&
+                  rs.status !== "form_quoted" &&
+                  rs.status !== "no_stock"
+              ).length;
+              return (
+                <Link
+                  key={request.id}
+                  href={`/requests/${request.id}`}
+                  className="block rounded-xl border border-slate-200 bg-white p-4 shadow-sm active:bg-blue-50"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="truncate font-semibold text-slate-900">
+                        {request.partText ??
+                          (request.partId !== null ? partName.get(request.partId) : null) ??
+                          "Part"}
+                      </p>
+                      <p className="mt-0.5 text-sm text-slate-500">
+                        {request.makeName} {request.modelName} {request.year}
+                      </p>
+                    </div>
+                    <span
+                      className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-medium ${
+                        request.status === "open"
+                          ? "bg-blue-50 text-blue-700"
+                          : "bg-green-50 text-green-700"
+                      }`}
+                    >
+                      {request.status}
+                    </span>
+                  </div>
+                  <div className="mt-3 flex items-center justify-between text-sm">
+                    <span className="text-slate-500">
+                      {requestQuotes.length} {requestQuotes.length === 1 ? "quote" : "quotes"}
+                      {request.status === "open" && waiting > 0 ? ` · ${waiting} pending` : ""}
+                    </span>
+                    <span className="font-semibold text-slate-900">
+                      {cheapest !== null ? formatPrice(cheapest) : "–"}
+                    </span>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+
+          {/* tablet and up: table */}
+          <div className="hidden rounded-xl border border-slate-200 bg-white shadow-sm md:block">
+            <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
             <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
               <tr>
                 <th className="px-4 py-3">#</th>
@@ -196,7 +258,9 @@ export default async function Home() {
               })}
             </tbody>
           </table>
-        </div>
+            </div>
+          </div>
+        </>
       )}
     </main>
   );

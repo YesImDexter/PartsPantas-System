@@ -33,10 +33,10 @@ export default async function DatabasePage() {
   );
 
   return (
-    <main className="mx-auto max-w-6xl px-8 py-8">
+    <main className="mx-auto max-w-6xl px-4 py-6 md:px-8 md:py-8">
       <Nav title="Database config" subtitle="Which database the app uses and what's in it." />
 
-      <div className="grid grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
           <h2 className="mb-4 text-sm font-semibold uppercase tracking-wide text-slate-500">
             Connection
@@ -65,7 +65,7 @@ export default async function DatabasePage() {
           <h2 className="mb-4 text-sm font-semibold uppercase tracking-wide text-slate-500">
             Rows per table
           </h2>
-          <div className="grid grid-cols-2 gap-x-6">
+          <div className="grid grid-cols-1 gap-x-6 md:grid-cols-2">
             {counts.map((c) => (
               <div
                 key={c.label}

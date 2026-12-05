@@ -88,10 +88,10 @@ export default async function TelegramPage() {
   ].map((name) => ({ name, set: Boolean(process.env[name]) }));
 
   return (
-    <main className="mx-auto max-w-6xl px-8 py-8">
+    <main className="mx-auto max-w-6xl px-4 py-6 md:px-8 md:py-8">
       <Nav title="Telegram config" subtitle="The bot that sends requests to shops and reads their replies." />
 
-      <div className="grid grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         <OwnerAlerts
           ownerName={owner.owner_chat_id ? (owner.owner_name ?? "Owner") : null}
           phone={owner.owner_phone ?? ""}

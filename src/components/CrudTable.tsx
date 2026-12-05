@@ -116,14 +116,14 @@ export default function CrudTable<Row extends { id: number }>(props: Props<Row>)
   }
 
   return (
-    <main className="mx-auto max-w-6xl px-8 py-8">
+    <main className="mx-auto max-w-6xl px-4 py-6 md:px-8 md:py-8">
       <Nav
         title={props.title}
         subtitle={props.subtitle}
         actions={
           <button
             onClick={openNew}
-            className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
+            className="rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
           >
             + Add {noun.toLowerCase()}
           </button>
@@ -140,12 +140,12 @@ export default function CrudTable<Row extends { id: number }>(props: Props<Row>)
       )}
 
       <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-        <div className="flex items-center justify-between gap-4 border-b border-slate-200 px-4 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-4 py-3">
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={`Search ${props.title.toLowerCase()}…`}
-            className={`${inputClass} max-w-xs`}
+            className={`${inputClass} w-full sm:max-w-xs`}
           />
           {props.toolbar}
           <span className="flex-1" />
@@ -155,7 +155,8 @@ export default function CrudTable<Row extends { id: number }>(props: Props<Row>)
               : `${filtered.length} of ${rows.length}`}
           </span>
         </div>
-        <table className="w-full text-left text-sm">
+        <div className="overflow-x-auto">
+        <table className="w-full min-w-[40rem] text-left text-sm">
           <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
             <tr>
               {columns.map((c) => (
@@ -222,6 +223,7 @@ export default function CrudTable<Row extends { id: number }>(props: Props<Row>)
             ))}
           </tbody>
         </table>
+        </div>
       </div>
 
       {props.footer}
@@ -245,18 +247,18 @@ export default function CrudTable<Row extends { id: number }>(props: Props<Row>)
                 {formError}
               </p>
             )}
-            <div className="flex justify-end gap-2 pt-2">
+            <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
               <button
                 type="button"
                 onClick={() => setEditing(null)}
-                className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                className="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={busy}
-                className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+                className="rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
               >
                 {busy ? "Saving…" : "Save"}
               </button>
