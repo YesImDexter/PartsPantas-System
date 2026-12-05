@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { db, schema } from "@/db";
 import { desc, eq, inArray } from "drizzle-orm";
 import { sendMessage } from "@/lib/telegram";
+import { getTemplateBody } from "@/lib/templateStore";
+import { renderTemplate } from "@/lib/templates";
 
 export const dynamic = "force-dynamic";
 
@@ -106,7 +108,10 @@ export async function POST(request: NextRequest) {
     })
     .returning();
 
-  const requestText = buildRequestText(created, partName);
+  const [requestBody, noStockLabel] = await Promise.all([
+    getTemplateBody("request"),
+    getTemplateBody("no_stock_button"),
+  ]);
 
   for (const shop of sendable) {
     const [rs] = await db
@@ -119,13 +124,22 @@ export async function POST(request: NextRequest) {
       })
       .returning();
 
+    const requestText = renderTemplate(requestBody, {
+      car: created.makeName,
+      model: created.modelName,
+      year: String(created.year),
+      part: partName.toLowerCase(),
+      note: created.note,
+      shop: shop.name,
+    });
+
     try {
       const msg = await sendMessage(shop.telegramChatId!, requestText, {
         replyMarkup: {
           inline_keyboard: [
             [
               {
-                text: "Tiada stok / No stock",
+                text: noStockLabel,
                 callback_data: `nostock:${created.id}`,
               },
             ],
@@ -154,15 +168,4 @@ export async function POST(request: NextRequest) {
   }
 
   return NextResponse.json({ request: created }, { status: 201 });
-}
-
-function buildRequestText(
-  req: typeof schema.requests.$inferSelect,
-  partName: string
-): string {
-  let text = `Salam boss. ${req.makeName} ${req.modelName} ${req.year}, ${partName.toLowerCase()}. Ada stok? Berapa harga? Please Reply to this message with your price.`;
-  if (req.note) {
-    text += `\nNote: ${req.note}`;
-  }
-  return text;
 }

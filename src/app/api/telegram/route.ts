@@ -7,6 +7,7 @@ import {
   type TelegramUpdate,
 } from "@/lib/telegram";
 import { parsePriceSen } from "@/lib/price";
+import { renderMessage } from "@/lib/templateStore";
 
 export const dynamic = "force-dynamic";
 
@@ -62,10 +63,7 @@ async function handleMessage(message: NonNullable<TelegramUpdate["message"]>) {
 
   const shop = await findShopByChatId(chatId);
   if (!shop) {
-    await sendMessage(
-      chatId,
-      "Sorry, this bot is for PartsPantas partner shops only. If you are a partner shop, please use your personal join link."
-    );
+    await sendMessage(chatId, await renderMessage("not_partner"));
     return;
   }
 
@@ -79,10 +77,7 @@ async function handleStart(chatId: number, joinCode: string) {
     .where(eq(schema.shops.joinCode, joinCode));
 
   if (!shop) {
-    await sendMessage(
-      chatId,
-      "Sorry, this join link is not valid. Please ask PartsPantas for a new link."
-    );
+    await sendMessage(chatId, await renderMessage("invalid_join"));
     return;
   }
 
@@ -92,7 +87,7 @@ async function handleStart(chatId: number, joinCode: string) {
       .set({ telegramChatId: chatId })
       .where(eq(schema.shops.id, shop.id));
   }
-  await sendMessage(chatId, `Terima kasih! ${shop.name} is now connected.`);
+  await sendMessage(chatId, await renderMessage("shop_joined", { shop: shop.name }));
 }
 
 // ---------- shop replies ----------
@@ -108,7 +103,7 @@ async function handleShopReply(
   if (!request) {
     await sendMessage(
       shop.telegramChatId!,
-      "Noted, terima kasih. But I could not match this to an open request — please use Reply on the request message, or wait for a new request."
+      await renderMessage("unmatched_reply", { shop: shop.name })
     );
     return;
   }
@@ -238,7 +233,10 @@ async function handleCallbackQuery(
         eq(schema.requestShops.shopId, shop.id)
       )
     );
-  await sendMessage(shop.telegramChatId!, "Noted, terima kasih.");
+  await sendMessage(
+    shop.telegramChatId!,
+    await renderMessage("no_stock_thanks", { shop: shop.name })
+  );
 }
 
 async function findShopByChatId(chatId: number) {

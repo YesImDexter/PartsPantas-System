@@ -3,6 +3,8 @@ import { db, schema } from "@/db";
 import { and, eq, ne } from "drizzle-orm";
 import { sendMessage } from "@/lib/telegram";
 import { formatPrice } from "@/lib/price";
+import { renderMessage } from "@/lib/templateStore";
+import { formatPickupDate, formatPickupTime } from "@/lib/templates";
 
 export const dynamic = "force-dynamic";
 
@@ -16,7 +18,7 @@ export async function POST(request: NextRequest, { params }: Params) {
     return NextResponse.json({ error: "Invalid request id" }, { status: 400 });
   }
 
-  let body: { quoteId?: number };
+  let body: { quoteId?: number; pickupDate?: string | null; pickupTime?: string | null };
   try {
     body = await request.json();
   } catch {
@@ -26,6 +28,16 @@ export async function POST(request: NextRequest, { params }: Params) {
   const quoteId = body.quoteId;
   if (!Number.isInteger(quoteId)) {
     return NextResponse.json({ error: "quoteId is required" }, { status: 400 });
+  }
+
+  // optional pickup: "YYYY-MM-DD" and/or "HH:MM"
+  const pickupDate = body.pickupDate?.trim() || null;
+  const pickupTime = body.pickupTime?.trim() || null;
+  if (pickupDate && !/^\d{4}-\d{2}-\d{2}$/.test(pickupDate)) {
+    return NextResponse.json({ error: "Invalid pickup date" }, { status: 400 });
+  }
+  if (pickupTime && !/^\d{2}:\d{2}$/.test(pickupTime)) {
+    return NextResponse.json({ error: "Invalid pickup time" }, { status: 400 });
   }
 
   const [quote] = await db
@@ -58,16 +70,25 @@ export async function POST(request: NextRequest, { params }: Params) {
     .where(and(eq(schema.quotes.requestId, requestId), ne(schema.quotes.id, quoteId!)));
   await db
     .update(schema.requests)
-    .set({ status: "ordered" })
+    .set({ status: "ordered", pickupDate, pickupTime })
     .where(eq(schema.requests.id, requestId));
 
   const partName = req.partText ?? "part";
-  const confirmText = `Order confirmed: ${req.makeName} ${req.modelName} ${req.year}, ${partName.toLowerCase()} at ${formatPrice(quote.priceSen)}. Terima kasih!`;
-
   const [shop] = await db
     .select()
     .from(schema.shops)
     .where(eq(schema.shops.id, quote.shopId));
+
+  const confirmText = await renderMessage("order_confirm", {
+    car: req.makeName,
+    model: req.modelName,
+    year: String(req.year),
+    part: partName.toLowerCase(),
+    price: formatPrice(quote.priceSen),
+    shop: shop?.name,
+    pickup_date: formatPickupDate(pickupDate),
+    pickup_time: formatPickupTime(pickupTime),
+  });
   if (shop?.telegramChatId !== null && shop) {
     try {
       await sendMessage(shop.telegramChatId!, confirmText);

@@ -63,6 +63,8 @@ export const requests = sqliteTable("requests", {
   partText: text("part_text"),
   categoryId: integer("category_id").references(() => categories.id),
   note: text("note"),
+  pickupDate: text("pickup_date"), // "YYYY-MM-DD", set when ordering
+  pickupTime: text("pickup_time"), // "HH:MM"
   status: text("status", { enum: ["open", "ordered", "closed"] })
     .notNull()
     .default("open"),
@@ -116,6 +118,16 @@ export const messages = sqliteTable("messages", {
   text: text("text").notNull(),
   telegramMessageId: integer("telegram_message_id"),
   createdAt: integer("created_at", { mode: "timestamp_ms" })
+    .notNull()
+    .default(sql`CURRENT_TIMESTAMP`),
+});
+
+// Editable bot wording; a missing row means "use the default" from
+// src/lib/templates.ts.
+export const messageTemplates = sqliteTable("message_templates", {
+  key: text("key").primaryKey(),
+  body: text("body").notNull(),
+  updatedAt: integer("updated_at", { mode: "timestamp_ms" })
     .notNull()
     .default(sql`CURRENT_TIMESTAMP`),
 });
