@@ -179,6 +179,27 @@ Until then the shop is "Not connected" and cannot be sent requests.
    the request is marked ordered. On the request page, shops that haven't
    replied yet are highlighted in amber.
 
+## Owner alerts
+
+The bot can message the shop owner on Telegram when a shop replies (with
+the price, the chat text, or "no stock") and when an order is confirmed.
+
+Telegram bots can't start a chat with a phone number, so the owner connects
+once:
+
+1. Open **Telegram config** and click **Create owner link** in
+   **Owner alerts**.
+2. Open the link (or scan the QR code) on the owner's phone and press
+   **Start**. The bot replies to confirm.
+3. Refresh the page; it shows the owner as connected. **Send test alert**
+   checks it works.
+
+The link works once; create a new one to connect a different account.
+Each kind of alert can be switched off there, the phone number field is
+for your records only, and the alert wording is editable under
+**Message templates**. Alerts include a link to the request when `APP_URL`
+is set.
+
 ## Message templates
 
 Everything the bot says is editable on **Message templates** in the sidebar
@@ -187,14 +208,15 @@ messages). Changes apply to the next message sent; **Reset to default**
 restores the original wording.
 
 - `{car}`, `{model}`, `{year}`, `{part}`, `{note}`, `{shop}`, `{price}`,
-  `{pickup}`, `{pickup_date}`, `{pickup_time}` are filled in when the
+  `{pickup}`, `{pickup_date}`, `{pickup_time}`, and for owner alerts
+  `{reply}`, `{link}` and `{owner}`, are filled in when the
   message is sent. Click a chip to insert one.
 - Text inside `[[ ... ]]` is only sent when every placeholder in it has a
   value. The default order message uses `[[\nPickup: {pickup}]]`, so the
   pickup line disappears when no pickup was chosen.
 
-Saved templates live in the `message_templates` table; **Clean seed** keeps
-them.
+Saved templates live in the `message_templates` table and owner settings
+in `settings`; **Clean seed** keeps both.
 
 ## Live site (Turso + Vercel)
 

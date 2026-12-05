@@ -8,6 +8,8 @@ import {
   type WebhookInfo,
 } from "@/lib/telegram";
 import WebhookActions from "./WebhookActions";
+import OwnerAlerts from "./OwnerAlerts";
+import { getSettings } from "@/lib/settings";
 
 export const dynamic = "force-dynamic";
 
@@ -64,6 +66,14 @@ export default async function TelegramPage() {
     db.select().from(schema.shops),
   ]);
 
+  const owner = await getSettings([
+    "owner_chat_id",
+    "owner_name",
+    "owner_phone",
+    "alert_shop_reply",
+    "alert_order",
+  ]);
+
   const username = bot.value?.username ?? process.env.TELEGRAM_BOT_USERNAME ?? "";
   const wh = webhook.value;
   const webhookOk = Boolean(wh?.url) && wh?.url === expectedUrl;
@@ -82,6 +92,14 @@ export default async function TelegramPage() {
       <Nav title="Telegram config" subtitle="The bot that sends requests to shops and reads their replies." />
 
       <div className="grid grid-cols-2 gap-6">
+        <OwnerAlerts
+          ownerName={owner.owner_chat_id ? (owner.owner_name ?? "Owner") : null}
+          phone={owner.owner_phone ?? ""}
+          alertShopReply={owner.alert_shop_reply !== "0"}
+          alertOrder={owner.alert_order !== "0"}
+          hasBot={Boolean(username)}
+        />
+
         <Card title="Bot">
           <Row label="Status">
             {bot.value ? <Badge ok>Reachable</Badge> : <Badge ok={false}>{bot.error}</Badge>}
