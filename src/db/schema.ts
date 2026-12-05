@@ -1,10 +1,5 @@
-import {
-  sqliteTable,
-  integer,
-  text,
-  primaryKey,
-  boolean,
-} from "drizzle-orm/sqlite-core";
+import { sql } from "drizzle-orm";
+import { sqliteTable, integer, text, primaryKey } from "drizzle-orm/sqlite-core";
 
 export const categories = sqliteTable("categories", {
   id: integer("id").primaryKey({ autoIncrement: true }),
@@ -41,9 +36,9 @@ export const shops = sqliteTable("shops", {
   telegramChatId: integer("telegram_chat_id"),
   joinCode: text("join_code").notNull().unique(),
   active: integer("active", { mode: "boolean" }).notNull().default(true),
-  createdAt: integer("created_at", { mode: "timestamp" })
+  createdAt: integer("created_at", { mode: "timestamp_ms" })
     .notNull()
-    .default(Date.now()),
+    .default(sql`CURRENT_TIMESTAMP`),
 });
 
 export const shopCategories = sqliteTable(
@@ -71,9 +66,9 @@ export const requests = sqliteTable("requests", {
   status: text("status", { enum: ["open", "ordered", "closed"] })
     .notNull()
     .default("open"),
-  createdAt: integer("created_at", { mode: "timestamp" })
+  createdAt: integer("created_at", { mode: "timestamp_ms" })
     .notNull()
-    .default(Date.now()),
+    .default(sql`CURRENT_TIMESTAMP`),
 });
 
 export const requestShops = sqliteTable("request_shops", {
@@ -88,9 +83,9 @@ export const requestShops = sqliteTable("request_shops", {
   status: text("status", { enum: ["sent", "quoted", "no_stock", "failed"] })
     .notNull()
     .default("sent"),
-  createdAt: integer("created_at", { mode: "timestamp" })
+  createdAt: integer("created_at", { mode: "timestamp_ms" })
     .notNull()
-    .default(Date.now()),
+    .default(sql`CURRENT_TIMESTAMP`),
 });
 
 export const quotes = sqliteTable("quotes", {
@@ -104,9 +99,9 @@ export const quotes = sqliteTable("quotes", {
   priceSen: integer("price_sen"),
   rawText: text("raw_text").notNull(),
   isChosen: integer("is_chosen", { mode: "boolean" }).notNull().default(false),
-  createdAt: integer("created_at", { mode: "timestamp" })
+  createdAt: integer("created_at", { mode: "timestamp_ms" })
     .notNull()
-    .default(Date.now()),
+    .default(sql`CURRENT_TIMESTAMP`),
 });
 
 export const messages = sqliteTable("messages", {
@@ -120,7 +115,7 @@ export const messages = sqliteTable("messages", {
   direction: text("direction", { enum: ["out", "in"] }).notNull(),
   text: text("text").notNull(),
   telegramMessageId: integer("telegram_message_id"),
-  createdAt: integer("created_at", { mode: "timestamp" })
+  createdAt: integer("created_at", { mode: "timestamp_ms" })
     .notNull()
-    .default(Date.now()),
+    .default(sql`CURRENT_TIMESTAMP`),
 });
