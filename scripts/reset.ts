@@ -4,9 +4,14 @@ import { cleanSeed } from "../src/db/seed";
 
 // Wipes every table and re-seeds. Asks first unless run with --yes.
 async function main() {
-  const target = process.env.DATABASE_URL
-    ? `Turso (${new URL(process.env.DATABASE_URL).host})`
-    : "local file data/app.db";
+  const url = process.env.DIRECT_URL ?? process.env.DATABASE_URL;
+  if (!url) {
+    console.error("DATABASE_URL is not set. Add the Supabase URLs to .env first.");
+    process.exit(1);
+  }
+  // drizzle-kit style scripts use the session pooler; the app uses the
+  // transaction pooler. Both hit the same Supabase database.
+  const target = `Supabase (${new URL(url).host})`;
 
   if (!process.argv.includes("--yes")) {
     const rl = readline.createInterface({ input: process.stdin, output: process.stdout });

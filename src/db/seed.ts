@@ -1,4 +1,5 @@
-import { eq, sql } from "drizzle-orm";
+import { eq } from "drizzle-orm";
+import { sql } from "drizzle-orm";
 import crypto from "node:crypto";
 import { db, schema } from "./index";
 
@@ -160,26 +161,15 @@ export async function seed() {
   }
 }
 
-// Deletes every row in every table, children first so foreign keys hold,
-// and restarts the id counters at 1.
+// Deletes every row in the data tables and restarts the id counters.
+// message_templates and settings are deliberately kept: the bot wording and
+// owner alerts survive a reset.
 export async function wipeAll() {
-  await db.batch([
-    db.delete(schema.messages),
-    db.delete(schema.quotes),
-    db.delete(schema.requestShops),
-    db.delete(schema.requests),
-    db.delete(schema.shopCategories),
-    db.delete(schema.shops),
-    db.delete(schema.parts),
-    db.delete(schema.carModels),
-    db.delete(schema.carMakes),
-    db.delete(schema.categories),
-  ]);
-  try {
-    await db.run(sql`DELETE FROM sqlite_sequence`);
-  } catch {
-    // sqlite_sequence only exists once an autoincrement table has had rows
-  }
+  await db.execute(sql`
+    TRUNCATE TABLE messages, quotes, request_shops, requests,
+      shop_categories, shops, parts, car_models, car_makes, categories
+    RESTART IDENTITY CASCADE
+  `);
 }
 
 export async function cleanSeed() {

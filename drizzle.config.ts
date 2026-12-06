@@ -4,17 +4,14 @@ import { loadEnvConfig } from "@next/env";
 // Read .env like the app does, so migrate targets the same database.
 loadEnvConfig(process.cwd());
 
-// Drizzle Kit config: generates migrations from src/db/schema.ts.
-// Locally this targets the SQLite file at data/app.db; on Turso the same
-// migrations are applied against DATABASE_URL from .env (libsql driver).
+// Drizzle Kit config for Supabase Postgres. drizzle-kit needs a session
+// (non-pooled) connection, so it uses DIRECT_URL; the app itself uses the
+// transaction pooler via DATABASE_URL.
 export default defineConfig({
   schema: "./src/db/schema.ts",
   out: "./drizzle",
-  dialect: "turso",
-  dbCredentials: process.env.DATABASE_URL
-    ? {
-        url: process.env.DATABASE_URL,
-        authToken: process.env.DATABASE_AUTH_TOKEN,
-      }
-    : { url: "file:./data/app.db" },
+  dialect: "postgresql",
+  dbCredentials: {
+    url: process.env.DIRECT_URL ?? process.env.DATABASE_URL!,
+  },
 });

@@ -1,49 +1,56 @@
-import { sql } from "drizzle-orm";
-import { sqliteTable, integer, text, primaryKey } from "drizzle-orm/sqlite-core";
+import {
+  pgTable,
+  integer,
+  text,
+  boolean,
+  bigint,
+  timestamp,
+  primaryKey,
+} from "drizzle-orm/pg-core";
 
-export const categories = sqliteTable("categories", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
+export const categories = pgTable("categories", {
+  id: integer("id").generatedByDefaultAsIdentity().primaryKey(),
   name: text("name").notNull().unique(),
-});
+}).enableRLS();
 
-export const carMakes = sqliteTable("car_makes", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
+export const carMakes = pgTable("car_makes", {
+  id: integer("id").generatedByDefaultAsIdentity().primaryKey(),
   name: text("name").notNull(),
-});
+}).enableRLS();
 
-export const carModels = sqliteTable("car_models", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
+export const carModels = pgTable("car_models", {
+  id: integer("id").generatedByDefaultAsIdentity().primaryKey(),
   makeId: integer("make_id")
     .notNull()
     .references(() => carMakes.id),
   name: text("name").notNull(),
   yearFrom: integer("year_from").notNull().default(2005),
   yearTo: integer("year_to").notNull().default(2026),
-});
+}).enableRLS();
 
-export const parts = sqliteTable("parts", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
+export const parts = pgTable("parts", {
+  id: integer("id").generatedByDefaultAsIdentity().primaryKey(),
   name: text("name").notNull(),
   categoryId: integer("category_id")
     .notNull()
     .references(() => categories.id),
   // shop-facing code like "PP-ENG-001", separate from the internal id
   partNumber: text("part_number"), // kept unique by the API
-});
+}).enableRLS();
 
-export const shops = sqliteTable("shops", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
+export const shops = pgTable("shops", {
+  id: integer("id").generatedByDefaultAsIdentity().primaryKey(),
   name: text("name").notNull(),
   phone: text("phone"),
-  telegramChatId: integer("telegram_chat_id"),
+  telegramChatId: bigint("telegram_chat_id", { mode: "number" }),
   joinCode: text("join_code").notNull().unique(),
-  active: integer("active", { mode: "boolean" }).notNull().default(true),
-  createdAt: integer("created_at", { mode: "timestamp_ms" })
+  active: boolean("active").notNull().default(true),
+  createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
     .notNull()
-    .default(sql`CURRENT_TIMESTAMP`),
-});
+    .defaultNow(),
+}).enableRLS();
 
-export const shopCategories = sqliteTable(
+export const shopCategories = pgTable(
   "shop_categories",
   {
     shopId: integer("shop_id")
@@ -54,10 +61,10 @@ export const shopCategories = sqliteTable(
       .references(() => categories.id),
   },
   (t) => [primaryKey({ columns: [t.shopId, t.categoryId] })]
-);
+).enableRLS();
 
-export const requests = sqliteTable("requests", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
+export const requests = pgTable("requests", {
+  id: integer("id").generatedByDefaultAsIdentity().primaryKey(),
   makeName: text("make_name").notNull(),
   modelName: text("model_name").notNull(),
   year: integer("year").notNull(),
@@ -70,20 +77,20 @@ export const requests = sqliteTable("requests", {
   status: text("status", { enum: ["open", "ordered", "closed"] })
     .notNull()
     .default("open"),
-  createdAt: integer("created_at", { mode: "timestamp_ms" })
+  createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
     .notNull()
-    .default(sql`CURRENT_TIMESTAMP`),
-});
+    .defaultNow(),
+}).enableRLS();
 
-export const requestShops = sqliteTable("request_shops", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
+export const requestShops = pgTable("request_shops", {
+  id: integer("id").generatedByDefaultAsIdentity().primaryKey(),
   requestId: integer("request_id")
     .notNull()
     .references(() => requests.id),
   shopId: integer("shop_id")
     .notNull()
     .references(() => shops.id),
-  telegramMessageId: integer("telegram_message_id"),
+  telegramMessageId: bigint("telegram_message_id", { mode: "number" }),
   // secret link for the web quote form (/quote/<token>); the token is the
   // only access control on that page
   formToken: text("form_token").notNull().unique(),
@@ -92,14 +99,14 @@ export const requestShops = sqliteTable("request_shops", {
   })
     .notNull()
     .default("sent"),
-  submittedAt: integer("submitted_at", { mode: "timestamp_ms" }),
-  createdAt: integer("created_at", { mode: "timestamp_ms" })
+  submittedAt: timestamp("submitted_at", { withTimezone: true, mode: "date" }),
+  createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
     .notNull()
-    .default(sql`CURRENT_TIMESTAMP`),
-});
+    .defaultNow(),
+}).enableRLS();
 
-export const quotes = sqliteTable("quotes", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
+export const quotes = pgTable("quotes", {
+  id: integer("id").generatedByDefaultAsIdentity().primaryKey(),
   requestId: integer("request_id")
     .notNull()
     .references(() => requests.id),
@@ -111,14 +118,14 @@ export const quotes = sqliteTable("quotes", {
   // web form extras (null for chat quotes)
   conditionNote: text("condition_note"),
   pickupNote: text("pickup_note"),
-  isChosen: integer("is_chosen", { mode: "boolean" }).notNull().default(false),
-  createdAt: integer("created_at", { mode: "timestamp_ms" })
+  isChosen: boolean("is_chosen").notNull().default(false),
+  createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
     .notNull()
-    .default(sql`CURRENT_TIMESTAMP`),
-});
+    .defaultNow(),
+}).enableRLS();
 
-export const messages = sqliteTable("messages", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
+export const messages = pgTable("messages", {
+  id: integer("id").generatedByDefaultAsIdentity().primaryKey(),
   requestId: integer("request_id")
     .notNull()
     .references(() => requests.id),
@@ -127,24 +134,24 @@ export const messages = sqliteTable("messages", {
     .references(() => shops.id),
   direction: text("direction", { enum: ["out", "in"] }).notNull(),
   text: text("text").notNull(),
-  telegramMessageId: integer("telegram_message_id"),
-  createdAt: integer("created_at", { mode: "timestamp_ms" })
+  telegramMessageId: bigint("telegram_message_id", { mode: "number" }),
+  createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
     .notNull()
-    .default(sql`CURRENT_TIMESTAMP`),
-});
+    .defaultNow(),
+}).enableRLS();
 
 // Editable bot wording; a missing row means "use the default" from
 // src/lib/templates.ts.
-export const messageTemplates = sqliteTable("message_templates", {
+export const messageTemplates = pgTable("message_templates", {
   key: text("key").primaryKey(),
   body: text("body").notNull(),
-  updatedAt: integer("updated_at", { mode: "timestamp_ms" })
+  updatedAt: timestamp("updated_at", { withTimezone: true, mode: "date" })
     .notNull()
-    .default(sql`CURRENT_TIMESTAMP`),
-});
+    .defaultNow(),
+}).enableRLS();
 
 // Small key/value store for app settings (owner alerts, etc.).
-export const settings = sqliteTable("settings", {
+export const settings = pgTable("settings", {
   key: text("key").primaryKey(),
   value: text("value").notNull(),
-});
+}).enableRLS();

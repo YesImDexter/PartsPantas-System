@@ -1,4 +1,5 @@
 import { count } from "drizzle-orm";
+import { notFound } from "next/navigation";
 import { db, schema } from "@/db";
 import Nav from "@/components/Nav";
 import CleanSeedButton from "./CleanSeedButton";
@@ -20,15 +21,14 @@ const tables = [
 
 export default async function DatabasePage() {
   const url = process.env.DATABASE_URL;
-  // Show only the host, never the auth token.
-  const target = url
-    ? { kind: "Turso", where: new URL(url).host }
-    : { kind: "Local SQLite file", where: "data/app.db" };
+  if (!url) notFound();
+  // Show only the host, never the credentials.
+  const target = { kind: "Supabase (Postgres)", where: new URL(url).host };
 
   const counts = await Promise.all(
     tables.map(async (t) => {
       const [{ n }] = await db.select({ n: count() }).from(t.table);
-      return { label: t.label, n };
+      return { label: t.label, n: Number(n) };
     })
   );
 
@@ -50,14 +50,12 @@ export default async function DatabasePage() {
             <span className="break-all font-medium text-slate-900">{target.where}</span>
           </div>
           <div className="flex flex-col gap-0.5 py-2.5 text-sm sm:flex-row sm:justify-between sm:gap-4">
-            <span className="text-slate-500">Auth token</span>
-            <span className="font-medium text-slate-900">
-              {url ? (process.env.DATABASE_AUTH_TOKEN ? "Set" : "Missing") : "Not needed"}
-            </span>
+            <span className="text-slate-500">Driver</span>
+            <span className="font-medium text-slate-900">postgres-js (transaction pooler)</span>
           </div>
           <p className="mt-3 text-xs text-slate-500">
-            Set DATABASE_URL and DATABASE_AUTH_TOKEN in .env to use Turso; leave them empty for
-            the local file.
+            DATABASE_URL in .env points at the Supabase transaction pooler; every developer
+            shares the same database.
           </p>
         </section>
 
